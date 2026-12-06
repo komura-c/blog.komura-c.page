@@ -9,12 +9,13 @@ import { BLOG_SITE_TITLE } from "../config";
     <div class="blog-header__top">
       <AstroLink class="site-title" href="/">{BLOG_SITE_TITLE}</AstroLink>
       <nav class="blog-nav" aria-label="グローバル">
+        <AstroLink href="/talks/">登壇</AstroLink>
         <AstroLink href="/tags/" matchNested>タグ</AstroLink>
         <AstroLink href="/search/" aria-label="記事を検索">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <span class="blog-nav__label">検索</span>
         </AstroLink>
-        <a href="/rss.xml" aria-label="RSSフィード" title="RSSフィード" data-astro-reload>
+        <a href="/rss.xml" class="blog-nav__rss" aria-label="RSSフィード" title="RSSフィード" data-astro-reload>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.5" fill="currentColor"></circle></svg>
         </a>
         <ThemeToggle />
@@ -36,6 +37,10 @@ import { BLOG_SITE_TITLE } from "../config";
     border-bottom: 1px solid rgb(255 255 255 / 0.18);
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
 
+    @include mx.sp {
+      padding-inline: 16px;
+    }
+
     &__content {
       position: relative;
       z-index: 2;
@@ -48,6 +53,10 @@ import { BLOG_SITE_TITLE } from "../config";
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+
+      @include mx.sp {
+        gap: 8px;
+      }
     }
   }
 
@@ -90,13 +99,20 @@ import { BLOG_SITE_TITLE } from "../config";
         color: #fff;
         background: rgb(255 255 255 / 0.16);
       }
+
+      // The footer links the feed too, so the narrow header drops it to save room.
+      &.blog-nav__rss {
+        @include mx.sp {
+          display: none;
+        }
+      }
     }
 
     @include mx.sp {
       gap: 0;
 
       a {
-        padding: 8px 10px;
+        padding: 8px 7px;
       }
     }
 
