@@ -39,5 +39,6 @@ This is a personal blog that aggregates content from multiple sources:
 - Design tokens and base styles in `src/styles/global.scss`; Markdown body styles scoped under `.prose` in `src/styles/prose.scss`
 - Light/dark theming via CSS custom properties toggled by `html.dark`; Shiki renders dual themes and switches with the same class
 - Responsive grid layout with hover animations
+- Avoid CSS that is GPU-heavy or renders differently across browsers (e.g. `backdrop-filter`). Progressive enhancement behind `@supports` that is simply hidden when unsupported, like the reading progress bar, is fine. `backdrop-filter` on every post card made cards on the top page render blank while scrolling
 
 The site is deployed at `https://blog.komura-c.page` with sitemap generation enabled.
