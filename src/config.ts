@@ -3,6 +3,6 @@
 
 export const BLOG_SITE_TITLE = "blog.komura-c.page";
 export const BLOG_SITE_DESCRIPTION =
-  "komura-cのWeb技術、音、生活のメモの備忘ログ";
+  "komura-cのブログ";
 export const AUTHOR_NAME = "komura-c";
 export const AUTHOR_URL = "https://github.com/komura-c";
