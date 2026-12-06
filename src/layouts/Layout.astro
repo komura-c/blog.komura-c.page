@@ -97,7 +97,8 @@ const jsonLd = article
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <!-- JSON.stringify leaves "<" as is, so a "</script>" in a title would end the tag early. -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
 
     <!-- Runs before paint to avoid a theme flash. ClientRouter replaces <html> attributes
          on every navigation, so the class is re-applied after each swap as well. -->

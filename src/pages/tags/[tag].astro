@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PostCard from "../../components/PostCard.astro";
-import { getAllTags, getPublishedPosts, type Post } from "../../lib/posts";
+import { getAllTags, getPublishedPosts, toArticle, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -25,19 +25,9 @@ const { tag, posts } = Astro.props;
     <h1 class="section-title">#{tag} <span class="count">{posts.length}件</span></h1>
     <ul class="posts-grid" role="list">
       {
-        posts.map(({ id, data }) => (
+        posts.map((post) => (
           <li>
-            <PostCard
-              post={{
-                title: data.title,
-                url: `/posts/${id}/`,
-                pubDate: data.pubDate,
-                isMySite: true,
-                source: "blog",
-                description: data.description,
-                tags: data.tags,
-              }}
-            />
+            <PostCard post={toArticle(post)} />
           </li>
         ))
       }
@@ -56,13 +46,5 @@ const { tag, posts } = Astro.props;
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text-light);
-  }
-
-  .posts-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 20px;
-    padding: 0;
-    list-style: none;
   }
 </style>

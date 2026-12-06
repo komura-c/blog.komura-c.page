@@ -5,6 +5,8 @@ export interface Article {
   url: string;
   pubDate: Date;
   isMySite: boolean;
+  /** Content collection id; set only for posts on this site. */
+  id?: string;
   source: ArticleSource;
   description?: string;
   tags?: string[];

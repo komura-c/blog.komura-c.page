@@ -27,15 +27,21 @@ export async function blogFetcher(url: string): Promise<Article[]> {
   const feed = await parser.parseURL(url);
   const items = extractMyPosts(hostname, feed?.items ?? []);
 
-  return items
-    .filter((item) => item.link && item.pubDate)
-    .map((item) => ({
-      title: item.title ?? "タイトル不明",
-      url: item.link!,
-      pubDate: new Date(item.pubDate!),
-      isMySite: false,
-      source: sourceByHostname[hostname] ?? "other",
-    }));
+  return items.flatMap((item) => {
+    // An unparseable date would make toISOString() throw while rendering and fail
+    // the whole build, so such items are dropped here instead.
+    const pubDate = new Date(item.isoDate ?? item.pubDate ?? "");
+    if (!item.link || Number.isNaN(pubDate.valueOf())) return [];
+    return [
+      {
+        title: item.title ?? "タイトル不明",
+        url: item.link,
+        pubDate,
+        isMySite: false,
+        source: sourceByHostname[hostname] ?? "other",
+      },
+    ];
+  });
 }
 
 const extractMyPosts = (hostname: string, items: Parser.Item[]) => {

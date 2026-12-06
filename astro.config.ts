@@ -7,7 +7,9 @@ export default defineConfig({
   trailingSlash: "always",
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: "viewport",
+    // "viewport" would prefetch every card on the top page as it scrolls in, which
+    // costs mobile readers data for posts they never open.
+    defaultStrategy: "hover",
   },
   integrations: [
     sitemap({

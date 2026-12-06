@@ -26,7 +26,7 @@ const sourceMeta = {
   <h3 class="post-card__title">
     {
       post.isMySite ? (
-        <a href={post.url} class="post-card__link" transition:name={`post-title-${post.url.split("/")[2]}`}>{post.title}</a>
+        <a href={post.url} class="post-card__link" transition:name={`post-title-${post.id}`}>{post.title}</a>
       ) : (
         <a href={post.url} class="post-card__link" target="_blank" rel="noopener">
           {post.title}

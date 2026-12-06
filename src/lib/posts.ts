@@ -1,6 +1,20 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { Article } from "../types/Article";
 
 export type Post = CollectionEntry<"posts">;
+
+export function toArticle({ id, data }: Post): Article {
+  return {
+    id,
+    title: data.title,
+    url: `/posts/${id}/`,
+    pubDate: data.pubDate,
+    isMySite: true,
+    source: "blog",
+    description: data.description,
+    tags: data.tags,
+  };
+}
 
 export async function getPublishedPosts(): Promise<Post[]> {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
