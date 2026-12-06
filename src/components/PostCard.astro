@@ -1,0 +1,162 @@
+---
+import { Image } from "astro:assets";
+import type { Article } from "../types/Article";
+import { formatDate } from "../lib/date";
+import ZennIcon from "../assets/zenn-icon.svg";
+import QiitaIcon from "../assets/qiita-icon.png";
+import HatenaIcon from "../assets/hatena-icon.svg";
+
+export interface Props {
+  post: Article;
+}
+
+const { post } = Astro.props;
+
+const sourceMeta = {
+  blog: { label: "ブログ記事", icon: undefined },
+  zenn: { label: "Zenn", icon: ZennIcon },
+  qiita: { label: "Qiita", icon: QiitaIcon },
+  hatena: { label: "Hatena Blog", icon: HatenaIcon },
+  other: { label: "外部記事", icon: undefined },
+}[post.source];
+---
+
+<article class:list={["post-card", { "post-card--external": !post.isMySite }]} data-source={post.source}>
+  <time datetime={post.pubDate.toISOString()} class="post-card__date">{formatDate(post.pubDate)}</time>
+  <h3 class="post-card__title">
+    {
+      post.isMySite ? (
+        <a href={post.url} class="post-card__link" transition:name={`post-title-${post.id}`}>{post.title}</a>
+      ) : (
+        <a href={post.url} class="post-card__link" target="_blank" rel="noopener">
+          {post.title}
+          <span class="visually-hidden">（{sourceMeta.label}・新しいタブで開く）</span>
+        </a>
+      )
+    }
+  </h3>
+  {post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
+  <div class="post-card__footer">
+    <span class="post-card__source">
+      {sourceMeta.icon && <Image src={sourceMeta.icon} width={16} height={16} alt="" />}
+      {sourceMeta.label}
+      {
+        !post.isMySite && (
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+        )
+      }
+    </span>
+    {
+      post.tags && post.tags.length > 0 && (
+        <span class="post-card__tags">
+          {post.tags.map((tag) => (
+            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip">{tag}</a>
+          ))}
+        </span>
+      )
+    }
+  </div>
+</article>
+
+<style lang="scss">
+  .post-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 20px 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    box-shadow: var(--card-shadow-soft);
+    backdrop-filter: blur(10px);
+    transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease,
+      border-color var(--transition-speed) ease;
+
+    &:hover,
+    &:focus-within {
+      transform: translateY(-3px);
+      box-shadow: var(--card-shadow);
+      border-color: rgba(var(--primary-color-rgb), 0.35);
+    }
+
+    &__date {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &__title {
+      flex-grow: 1;
+      font-size: 1.08rem;
+      line-height: 1.5;
+    }
+
+    &__link {
+      color: var(--text-color);
+
+      // Stretch the title link over the whole card while keeping tag links clickable.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: 2px solid rgba(var(--primary-light-rgb), 0.8);
+          outline-offset: 2px;
+        }
+      }
+
+      .post-card:hover & {
+        color: var(--primary-color);
+      }
+    }
+
+    &__desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    &__footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    &__source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light);
+
+      img {
+        border-radius: 3px;
+      }
+    }
+
+    &__tags {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  }
+</style>

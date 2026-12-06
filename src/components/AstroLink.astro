@@ -1,17 +1,19 @@
 ---
-export interface Props extends astroHTML.JSX.AnchorHTMLAttributes {}
+import type { HTMLAttributes } from "astro/types";
 
-const { href, class: className, ...props } = Astro.props;
+export interface Props extends HTMLAttributes<"a"> {
+  /** Also mark as current when the page is nested under href (e.g. /tags/ for /tags/astro/). */
+  matchNested?: boolean;
+}
 
-const { pathname } = Astro.url;
-const isActive = href === pathname || href === pathname.replace(/\/$/, "");
+const { href, class: className, matchNested = false, ...props } = Astro.props;
+
+const normalize = (path: string) => (path.endsWith("/") ? path : `${path}/`);
+const pathname = normalize(Astro.url.pathname);
+const target = normalize(String(href ?? ""));
+const isActive = pathname === target || (matchNested && pathname.startsWith(target));
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a href={href} class:list={[className, { active: isActive }]} aria-current={isActive ? "page" : undefined} {...props}>
   <slot />
 </a>
-<style>
-  a {
-    text-decoration: none;
-  }
-</style>

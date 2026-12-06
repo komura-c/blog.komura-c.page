@@ -1,0 +1,50 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getAllTags, getPublishedPosts, toArticle, type Post } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return getAllTags(posts).map(({ tag }) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Layout title={`#${tag} の記事`} description={`「${tag}」タグが付いた記事の一覧`}>
+  <section class="section">
+    <a href="/tags/" class="back">← タグ一覧</a>
+    <h1 class="section-title">#{tag} <span class="count">{posts.length}件</span></h1>
+    <ul class="posts-grid" role="list">
+      {
+        posts.map((post) => (
+          <li>
+            <PostCard post={toArticle(post)} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+
+  .count {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-light);
+  }
+</style>

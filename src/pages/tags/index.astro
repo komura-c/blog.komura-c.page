@@ -1,0 +1,62 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getAllTags, getPublishedPosts } from "../../lib/posts";
+
+const tags = getAllTags(await getPublishedPosts());
+---
+
+<Layout title="タグ一覧" description="このブログの記事をタグごとに探せます">
+  <section class="section">
+    <h1 class="section-title">タグ一覧</h1>
+    <ul class="tag-list" role="list">
+      {
+        tags.map(({ tag, count }) => (
+          <li>
+            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-item">
+              <span class="tag-item__name">#{tag}</span>
+              <span class="tag-item__count">{count}件</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<style>
+  .tag-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    box-shadow: var(--card-shadow-soft);
+    transition: transform var(--transition-speed) ease, border-color var(--transition-speed) ease;
+  }
+
+  .tag-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--primary-color-rgb), 0.4);
+  }
+
+  .tag-item__name {
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  .tag-item__count {
+    font-size: 0.8rem;
+    color: var(--text-light);
+  }
+</style>

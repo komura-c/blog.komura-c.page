@@ -1,0 +1,120 @@
+---
+import type { MarkdownHeading } from "astro";
+
+export interface Props {
+  headings: MarkdownHeading[];
+  variant: "inline" | "sidebar";
+}
+
+const { headings, variant } = Astro.props;
+---
+
+{
+  variant === "inline" ? (
+    <details class="toc toc--inline">
+      <summary>目次</summary>
+      <ol>
+        {headings.map(({ slug, text, depth }) => (
+          <li class={`depth-${depth}`}>
+            <a href={`#${slug}`}>{text}</a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  ) : (
+    <nav class="toc toc--sidebar" aria-label="目次">
+      <p class="toc__title">目次</p>
+      <ol>
+        {headings.map(({ slug, text, depth }) => (
+          <li class={`depth-${depth}`}>
+            <a href={`#${slug}`} data-toc-link={slug}>{text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  // Highlight the section currently being read in the sidebar TOC.
+  document.addEventListener("astro:page-load", () => {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]");
+    if (!links.length) return;
+    const byId = new Map([...links].map((link) => [link.dataset.tocLink!, link]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (!visible) return;
+        links.forEach((link) => link.removeAttribute("aria-current"));
+        byId.get(visible.target.id)?.setAttribute("aria-current", "true");
+      },
+      { rootMargin: "0px 0px -70% 0px" },
+    );
+    byId.forEach((_, id) => {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    });
+    document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+  });
+</script>
+
+<style lang="scss">
+  .toc {
+    font-size: 0.88rem;
+
+    ol {
+      padding: 0;
+      list-style: none;
+    }
+
+    li.depth-3 {
+      padding-left: 14px;
+    }
+
+    a {
+      display: block;
+      padding: 5px 0 5px 12px;
+      border-left: 2px solid var(--border-color);
+      color: var(--text-light);
+      line-height: 1.5;
+      transition: color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+
+      &:hover,
+      &[aria-current] {
+        color: var(--primary-color);
+        border-left-color: var(--primary-color);
+      }
+    }
+  }
+
+  .toc--sidebar {
+    position: sticky;
+    top: 32px;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+  }
+
+  .toc__title {
+    margin-bottom: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-light);
+  }
+
+  .toc--inline {
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+
+    summary {
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    ol {
+      margin-top: 12px;
+    }
+  }
+</style>

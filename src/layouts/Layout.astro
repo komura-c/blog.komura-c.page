@@ -1,204 +1,133 @@
 ---
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from "astro:transitions";
+import BlogHeader from "../components/BlogHeader.astro";
+import Footer from "../components/Footer.astro";
+import { AUTHOR_NAME, AUTHOR_URL, BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
+import "../styles/global.scss";
 
 export interface Props {
-  title: string;
-  description: string;
-  image?: string;
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  article?: {
+    publishedTime: Date;
+    modifiedTime?: Date;
+    tags: string[];
+  };
+  noindex?: boolean;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const {
+  title,
+  description = BLOG_SITE_DESCRIPTION,
+  ogImage = "/og/index.png",
+  article,
+  noindex = false,
+} = Astro.props;
 
-const { title, description, image = "" } = Astro.props;
+const pageTitle = title ? `${title} | ${BLOG_SITE_TITLE}` : BLOG_SITE_TITLE;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+
+const jsonLd = article
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title,
+      description,
+      image: ogImageURL,
+      datePublished: article.publishedTime.toISOString(),
+      dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
+      keywords: article.tags,
+      mainEntityOfPage: canonicalURL,
+      author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: BLOG_SITE_TITLE,
+      description,
+      url: Astro.site,
+    };
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
   <head>
-    <!-- Global Metadata -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="generator" content={Astro.generator} />
-
-    <!-- Canonical URL -->
+    <meta name="theme-color" content="#2d4a73" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title={BLOG_SITE_TITLE} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {noindex && <meta name="robots" content="noindex" />}
 
-    <!-- Primary Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR_NAME} />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={Astro.url} />
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={BLOG_SITE_TITLE} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title ?? BLOG_SITE_TITLE} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.url)} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+          {article.modifiedTime && (
+            <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
+          )}
+          {article.tags.map((tag) => (
+            <meta property="article:tag" content={tag} />
+          ))}
+        </>
+      )
+    }
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={Astro.url} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.url)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? BLOG_SITE_TITLE} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
 
-    <!-- Prevent flash: set theme class before paint -->
+    <!-- JSON.stringify leaves "<" as is, so a "</script>" in a title would end the tag early. -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
+
+    <!-- Runs before paint to avoid a theme flash. ClientRouter replaces <html> attributes
+         on every navigation, so the class is re-applied after each swap as well. -->
     <script is:inline>
-      try {
-        const stored = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = stored || (prefersDark ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.documentElement.dataset.theme = theme;
-      } catch {}
+      (() => {
+        const apply = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem("theme");
+          } catch {}
+          const theme = stored ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.dataset.theme = theme;
+        };
+        apply();
+        document.addEventListener("astro:after-swap", apply);
+      })();
     </script>
 
-    <ViewTransitions fallback="swap" />
+    <ClientRouter fallback="swap" />
   </head>
   <body>
+    <a class="skip-link" href="#main">本文へスキップ</a>
     <div class="page-bg">
-      <slot />
+      <BlogHeader />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
     </div>
   </body>
 </html>
-
-<style lang="scss" is:global>
-  :root {
-    --primary-color: #4a6fa5;
-    --primary-color-rgb: 74, 111, 165;
-    --primary-light: #6b8cbe;
-    --primary-light-rgb: 107, 140, 190;
-    --primary-dark: #2d4a73;
-    --primary-dark-rgb: 45, 74, 115;
-
-    --accent-color: #ff7e5f;
-    --accent-color-rgb: 255, 126, 95;
-    --accent-light: #feb47b;
-    --accent-light-rgb: 254, 180, 123;
-
-    --text-color: #1c2230;
-    --text-light: #5b6475;
-
-    --background-color: #ffffff;
-    --background-alt: #f5f7fb;
-    --border-color: #e3e7ef;
-
-    /* 2026 refresh: slightly richer header gradient */
-    --header-bg: radial-gradient(1200px circle at 15% 10%, rgba(var(--accent-color-rgb), 0.20), transparent 45%),
-      radial-gradient(900px circle at 85% 0%, rgba(var(--primary-color-rgb), 0.20), transparent 50%),
-      linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-
-    --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
-    --card-shadow-soft: 0 8px 18px rgba(0, 0, 0, 0.08);
-
-    --transition-speed: 0.25s;
-  }
-
-  /* Dark theme (opt-in via .dark on <html>) */
-  html.dark {
-    --text-color: #eef2f8;
-    --text-light: rgba(238, 242, 248, 0.72);
-
-    --background-color: #0f1420;
-    --background-alt: #141b2a;
-    --border-color: rgba(255, 255, 255, 0.10);
-
-    --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-    --card-shadow-soft: 0 10px 22px rgba(0, 0, 0, 0.45);
-  }
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-    margin: 0;
-  }
-
-  html {
-    font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-    scroll-behavior: smooth;
-  }
-
-  body {
-    color: var(--text-color);
-    background-color: var(--background-color);
-    line-height: 1.6;
-  }
-
-  a {
-    text-decoration: none;
-    color: var(--primary-color);
-    transition: color var(--transition-speed) ease;
-
-    &:hover {
-      color: var(--primary-light);
-    }
-  }
-
-  :focus-visible {
-    outline: 2px solid rgba(var(--primary-light-rgb), 0.7);
-    outline-offset: 3px;
-  }
-
-  .page-bg {
-    min-height: 100dvh;
-    background:
-      radial-gradient(900px circle at 10% 0%, rgba(var(--accent-color-rgb), 0.10), transparent 40%),
-      radial-gradient(900px circle at 90% 10%, rgba(var(--primary-color-rgb), 0.12), transparent 45%);
-  }
-
-  .container {
-    max-width: 1100px;
-    padding: 20px 16px;
-    margin: 60px auto;
-  }
-
-  .heading {
-    padding: 32px 24px;
-    text-align: center;
-
-    &__title {
-      position: relative;
-      font-size: 2.5rem;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      padding-bottom: 20px;
-      margin-bottom: 20px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-      &::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        bottom: 0px;
-        width: 80px;
-        height: 4px;
-        transform: translateX(-50%);
-        background: linear-gradient(90deg, var(--accent-color), var(--accent-light));
-        border-radius: 2px;
-      }
-    }
-
-    &__text {
-      letter-spacing: 1.2px;
-      font-size: 1.1rem;
-      color: var(--text-light);
-    }
-  }
-
-  button,
-  .button {
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background-color var(--transition-speed) ease;
-
-    &:hover {
-      background-color: var(--primary-light);
-    }
-  }
-</style>

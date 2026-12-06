@@ -1,8 +1,13 @@
+export type ArticleSource = "blog" | "zenn" | "qiita" | "hatena" | "other";
+
 export interface Article {
   title: string;
   url: string;
-  pubDate: string;
+  pubDate: Date;
   isMySite: boolean;
-  slug: string;
-  hostname: string;
+  /** Content collection id; set only for posts on this site. */
+  id?: string;
+  source: ArticleSource;
+  description?: string;
+  tags?: string[];
 }
