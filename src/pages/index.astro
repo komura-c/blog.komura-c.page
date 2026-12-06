@@ -1,202 +1,164 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import BlogHeader from "../components/BlogHeader.astro";
-import Footer from "../components/Footer.astro";
-import { BLOG_SITE_TITLE, BLOG_SITE_DESCRIPTION } from "../config";
-import type { Article } from "../types/Article";
-import ExternalLinkIcon from "../assets/external-link.svg";
-import ZennIcon from "../assets/zenn-icon.svg";
-import QiitaIcon from "../assets/qiita-icon.png";
-import HatenaIcon from "../assets/hatena-icon.svg";
-import { Image } from "astro:assets";
+import PostCard from "../components/PostCard.astro";
+import type { Article, ArticleSource } from "../types/Article";
 import { getAllOuterPosts } from "../lib/GetAllOuterPosts";
-import AstroLink from "../components/AstroLink.astro";
-import { getCollection } from "astro:content";
-import { fade } from "astro:transitions";
+import { getPublishedPosts } from "../lib/posts";
 
-const blogEntries = await getCollection("posts", ({ data }) => {
-  return data.draft !== true;
-});
-const mySiteArticles: Article[] = blogEntries.map(({ slug, data }) => {
-  return {
-    title: data.title,
-    url: `/posts/${slug}/`,
-    pubDate: data.pubDate,
-    isMySite: true,
-    slug,
-    hostname: Astro.site?.hostname ?? Astro.url.hostname ?? "",
-  };
-});
+const posts = await getPublishedPosts();
+const mySiteArticles: Article[] = posts.map(({ id, data }) => ({
+  title: data.title,
+  url: `/posts/${id}/`,
+  pubDate: data.pubDate,
+  isMySite: true,
+  source: "blog",
+  description: data.description,
+  tags: data.tags,
+}));
 const outerPosts = await getAllOuterPosts();
-const allPosts = [...mySiteArticles, ...outerPosts];
-allPosts.sort((a, b) => new Date(b.pubDate).valueOf() - new Date(a.pubDate).valueOf());
+const allPosts = [...mySiteArticles, ...outerPosts].sort(
+  (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
+);
+
+const filters: { value: "all" | ArticleSource; label: string }[] = [
+  { value: "all", label: "すべて" },
+  { value: "blog", label: "このブログ" },
+  { value: "zenn", label: "Zenn" },
+  { value: "qiita", label: "Qiita" },
+  { value: "hatena", label: "Hatena" },
+];
+const countOf = (value: string) =>
+  value === "all" ? allPosts.length : allPosts.filter((post) => post.source === value).length;
+const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
 ---
 
-<Layout title={BLOG_SITE_TITLE} description={BLOG_SITE_DESCRIPTION}>
-  <BlogHeader title={BLOG_SITE_TITLE} description={BLOG_SITE_DESCRIPTION} />
-  <main transition:animate={fade({ duration: "0.5s" })}>
-    <section class="section">
-      <div class="posts-container">
+<Layout hero>
+  <section class="section feed" aria-labelledby="feed-title">
+    <div class="feed__head">
+      <h2 id="feed-title" class="section-title">記事一覧</h2>
+      <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions. -->
+      <fieldset class="filters">
+        <legend class="visually-hidden">掲載先で絞り込み</legend>
         {
-          allPosts.map((post) => (
-            post.isMySite ? (
-              <AstroLink href={post.url} class="post-card" transition:name={"blog-title-" + post.slug}>
-                <time datetime={post.pubDate} class="post-date" transition:name={"blog-pub-date-" + post.slug}>
-                  {new Date(post.pubDate).toLocaleDateString("ja-jp", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </time>
-                <h3 class="post-title">{post.title}</h3>
-                <div class="post-source internal">
-                  <span>ブログ記事</span>
-                </div>
-              </AstroLink>
-            ) : (
-              <a href={post.url} target="_blank" rel="noopener" class="post-card">
-                <time datetime={post.pubDate} class="post-date">
-                  {new Date(post.pubDate).toLocaleDateString("ja-jp", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </time>
-                <h3 class="post-title">{post.title}</h3>
-                <div class="post-source external">
-                  <span>外部記事</span>
-                  <div class="post-icons">
-                    <Image src={ExternalLinkIcon} width={16} height={16} alt="外部リンク" />
-                    {
-                      post.hostname === "zenn.dev" && (
-                        <Image src={ZennIcon} width={16} height={16} alt="外部リンクZenn" class="source-icon" />
-                      ) ||
-                      post.hostname === "qiita.com" && (
-                        <Image src={QiitaIcon} width={16} height={16} alt="外部リンクQiita" class="source-icon" />
-                      ) ||
-                      (post.hostname === "komura-c.hatenablog.com" || post.hostname === "tech-blog.voicy.jp") && (
-                        <Image src={HatenaIcon} width={16} height={16} alt="外部リンクHatena" class="source-icon" />
-                      )
-                    }
-                  </div>
-                </div>
-              </a>
-            )
+          visibleFilters.map(({ value, label }) => (
+            <label class="filter-chip">
+              <input type="radio" name="source" value={value} checked={value === "all"} />
+              {label}
+              <span class="filter-chip__count">{countOf(value)}</span>
+            </label>
           ))
         }
-      </div>
-    </section>
-  </main>
-  <Footer />
+      </fieldset>
+    </div>
+    <ul class="posts-grid" role="list">
+      {
+        allPosts.map((post) => (
+          <li data-source={post.source}>
+            <PostCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Layout>
 
 <style lang="scss">
   @use "../styles/mixins.scss" as mx;
 
-  .section {
-    margin: 0 auto;
-    max-width: 1100px;
-    padding: 30px 16px;
+  .feed__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 24px;
 
-    .posts-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 24px;
+    .section-title {
+      margin: 0;
+    }
+  }
 
-      @include mx.sp {
-        grid-template-columns: 1fr;
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:hover {
+      color: var(--text-color);
+      border-color: rgba(var(--primary-color-rgb), 0.4);
+    }
+
+    &:has(input:checked) {
+      color: #fff;
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+
+      :global(html.dark) & {
+        color: #0f1420;
+        background: var(--primary-color);
+        border-color: var(--primary-color);
       }
     }
 
-    .post-card {
-      background: rgba(255, 255, 255, 0.75);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--card-shadow-soft);
-      transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      text-decoration: none;
-      color: inherit;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    &:has(input:focus-visible) {
+      outline: 2px solid rgba(var(--primary-light-rgb), 0.8);
+      outline-offset: 2px;
+    }
 
-      html.dark & {
-        background: rgba(20, 27, 42, 0.62);
-        border-color: rgba(255, 255, 255, 0.10);
-      }
+    &__count {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      font-variant-numeric: tabular-nums;
+    }
+  }
 
-      .post-date {
-        font-size: 14px;
-        color: var(--text-light);
-        margin-bottom: 10px;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+  }
 
-      .post-title {
-        font-size: 18px;
-        margin: 0 0 15px 0;
-        line-height: 1.4;
-        flex-grow: 1;
-        color: var(--text-color);
-        transition: color var(--transition-speed) ease;
-      }
+  @each $source in blog, zenn, qiita, hatena {
+    .feed:has(input[value="#{$source}"]:checked) .posts-grid > li:not([data-source="#{$source}"]) {
+      display: none;
+    }
+  }
 
-      &:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--card-shadow);
+  @media (prefers-reduced-motion: no-preference) {
+    .posts-grid > li {
+      animation: rise 0.5s ease both;
+    }
+  }
 
-        .post-title {
-          color: var(--primary-color);
-        }
-      }
-
-      &:visited {
-        .post-title {
-          color: var(--primary-dark);
-        }
-      }
-
-      .post-source {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 13px;
-        margin-top: auto;
-        padding-top: 10px;
-        border-top: 1px solid var(--border-color);
-
-        span {
-          padding: 3px 10px;
-          border-radius: 999px;
-          font-weight: 600;
-          letter-spacing: 0.2px;
-        }
-
-        &.internal span {
-          background-color: rgba(var(--primary-color-rgb), 0.12);
-          color: var(--primary-color);
-        }
-
-        &.external {
-          span {
-            background-color: rgba(var(--accent-color-rgb), 0.14);
-            color: var(--accent-color);
-          }
-
-          .post-icons {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-
-            .source-icon {
-              opacity: 0.85;
-            }
-          }
-        }
-      }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 </style>

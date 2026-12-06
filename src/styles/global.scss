@@ -1,0 +1,207 @@
+:root {
+  color-scheme: light;
+
+  --primary-color: #4a6fa5;
+  --primary-color-rgb: 74, 111, 165;
+  --primary-light: #6b8cbe;
+  --primary-light-rgb: 107, 140, 190;
+  --primary-dark: #2d4a73;
+  --primary-dark-rgb: 45, 74, 115;
+
+  --accent-color: #e8603f;
+  --accent-color-rgb: 232, 96, 63;
+  --accent-light: #feb47b;
+  --accent-light-rgb: 254, 180, 123;
+
+  --text-color: #1c2230;
+  --text-light: #5b6475;
+
+  --background-color: #ffffff;
+  --background-alt: #f5f7fb;
+  --surface: rgb(255 255 255 / 0.78);
+  --border-color: #e3e7ef;
+
+  --header-bg: radial-gradient(1200px circle at 15% 10%, rgba(var(--accent-color-rgb), 0.22), transparent 45%),
+    radial-gradient(900px circle at 85% 0%, rgba(var(--primary-light-rgb), 0.3), transparent 50%),
+    linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+
+  --card-shadow: 0 12px 30px rgb(0 0 0 / 0.1);
+  --card-shadow-soft: 0 6px 16px rgb(0 0 0 / 0.06);
+
+  --radius: 16px;
+  --content-width: 1100px;
+  --font-sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --transition-speed: 0.25s;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --primary-color: #8fb0e0;
+  --primary-color-rgb: 143, 176, 224;
+  --primary-light: #b3cbef;
+  --accent-color: #ff9a7d;
+  --accent-color-rgb: 255, 154, 125;
+
+  --text-color: #eef2f8;
+  --text-light: rgb(238 242 248 / 0.7);
+
+  --background-color: #0f1420;
+  --background-alt: #161e2e;
+  --surface: rgb(22 30 46 / 0.7);
+  --border-color: rgb(255 255 255 / 0.1);
+
+  --header-bg: radial-gradient(1200px circle at 15% 10%, rgba(var(--accent-color-rgb), 0.16), transparent 45%),
+    radial-gradient(900px circle at 85% 0%, rgba(74, 111, 165, 0.35), transparent 50%),
+    linear-gradient(135deg, #1a2b45, #2d4a73);
+
+  --card-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+  --card-shadow-soft: 0 8px 20px rgb(0 0 0 / 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  color: var(--text-color);
+  background-color: var(--background-color);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  font-feature-settings: "palt";
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color var(--transition-speed) ease;
+
+  &:hover {
+    color: var(--primary-light);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--primary-light-rgb), 0.8);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgba(var(--accent-color-rgb), 0.25);
+}
+
+.page-bg {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(900px circle at 10% 0%, rgba(var(--accent-color-rgb), 0.08), transparent 40%),
+    radial-gradient(900px circle at 90% 10%, rgba(var(--primary-color-rgb), 0.1), transparent 45%);
+
+  > main {
+    flex: 1;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--background-color);
+  color: var(--text-color);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section {
+  margin: 0 auto;
+  max-width: var(--content-width);
+  padding: 40px 16px 64px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  background: rgba(var(--primary-color-rgb), 0.12);
+  transition: background-color var(--transition-speed) ease;
+
+  &::before {
+    content: "#";
+    opacity: 0.6;
+  }
+
+  &:hover {
+    background: rgba(var(--primary-color-rgb), 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,159 @@
+// Styles for rendered Markdown. Scoped under .prose so they never leak into site chrome.
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-top: 1.25em;
+  }
+
+  h2,
+  h3,
+  h4 {
+    margin-top: 2.2em;
+    line-height: 1.4;
+    scroll-margin-top: 24px;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  h3 {
+    font-size: 1.3rem;
+  }
+
+  h4 {
+    font-size: 1.1rem;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--primary-color-rgb), 0.4);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  strong {
+    font-weight: 700;
+    background: linear-gradient(transparent 62%, rgba(var(--accent-light-rgb), 0.45) 62%);
+  }
+
+  ul,
+  ol {
+    padding-left: 1.5em;
+
+    li + li {
+      margin-top: 0.4em;
+    }
+
+    li::marker {
+      color: var(--primary-color);
+    }
+  }
+
+  blockquote {
+    padding: 0.75em 1.25em;
+    border-left: 4px solid var(--primary-light);
+    border-radius: 0 8px 8px 0;
+    background: var(--background-alt);
+    color: var(--text-light);
+  }
+
+  img {
+    display: block;
+    margin-inline: auto;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow-soft);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin-block: 2.5em;
+  }
+
+  table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+
+    th,
+    td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background: var(--background-alt);
+      font-weight: 700;
+    }
+  }
+
+  :not(pre) > code {
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    background: rgba(var(--primary-color-rgb), 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  pre {
+    padding: 1.1em 1.25em;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+
+  .code-block {
+    position: relative;
+
+    &:hover .copy-button,
+    .copy-button:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  .copy-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--background-color);
+    color: var(--text-light);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--transition-speed) ease;
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+}
+
+// Shiki emits both palettes as CSS variables; switch to the dark one with the site theme.
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}

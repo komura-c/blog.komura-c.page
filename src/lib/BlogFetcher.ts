@@ -1,5 +1,5 @@
 import Parser from "rss-parser";
-import type { Article } from "../types/Article";
+import type { Article, ArticleSource } from "../types/Article";
 
 const excludeHatenaGuidList = [
   "4207112889932952200",
@@ -15,35 +15,34 @@ const parser: Parser = new Parser({
   timeout: 1000 * 10,
 });
 
+const sourceByHostname: Record<string, ArticleSource> = {
+  "zenn.dev": "zenn",
+  "qiita.com": "qiita",
+  "komura-c.hatenablog.com": "hatena",
+  "tech-blog.voicy.jp": "hatena",
+};
+
 export async function blogFetcher(url: string): Promise<Article[]> {
   const hostname = new URL(url).hostname;
   const feed = await parser.parseURL(url);
   const items = extractMyPosts(hostname, feed?.items ?? []);
 
-  return items.map((item) => {
-    return {
-      title: item?.title ?? "タイトル不明",
-      url: item?.link ?? "URL不明",
-      pubDate: item?.pubDate ?? "公開日不明",
+  return items
+    .filter((item) => item.link && item.pubDate)
+    .map((item) => ({
+      title: item.title ?? "タイトル不明",
+      url: item.link!,
+      pubDate: new Date(item.pubDate!),
       isMySite: false,
-      slug: "",
-      hostname,
-    };
-  });
+      source: sourceByHostname[hostname] ?? "other",
+    }));
 }
 
 const extractMyPosts = (hostname: string, items: Parser.Item[]) => {
   if (hostname === "tech-blog.voicy.jp") {
     return items.filter((item) => {
-      const guidLink = item.guid ?? null;
-      if (!guidLink) return false;
-      const matchArray = guidLink.match(/hatenablog:\/\/entry\/(\d+$)/);
-      if (!matchArray) return false;
-      const guid = matchArray[1] ?? null;
-      if (!guid) return false;
-      return !excludeHatenaGuidList.find(
-        (excludeHatenaGuid) => excludeHatenaGuid === guid
-      );
+      const guid = item.guid?.match(/hatenablog:\/\/entry\/(\d+$)/)?.[1];
+      return guid !== undefined && !excludeHatenaGuidList.includes(guid);
     });
   }
   return items;

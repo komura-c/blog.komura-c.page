@@ -6,17 +6,29 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.11",
-    "@astrojs/sitemap": "^3.4.0",
-    "astro": "^5.10.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.14",
+    "pagefind": "^1.6.0",
     "rss-parser": "^3.13.0",
-    "sass": "^1.72.0",
-    "sharp": "^0.33.4"
+    "sass": "^1.108.2",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6"
   },
-  "packageManager": "pnpm@10.11.0"
+  "packageManager": "pnpm@10.11.0",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }

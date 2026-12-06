@@ -8,44 +8,16 @@ const allOuterFeedList = [
   "https://qiita.com/komura_c/feed",
 ];
 
-let isLoading = false;
-const fetchAwaits: ((value: Article[] | PromiseLike<Article[]>) => void)[] = [];
-const allOuterPosts: Article[] = [];
+let cache: Promise<Article[]> | undefined;
 
+// One flaky feed should not fail the whole deploy, so failures are logged and skipped.
 export function getAllOuterPosts(): Promise<Article[]> {
-  return new Promise((resolve, reject) => {
-    if (allOuterPosts.length) {
-      resolve(allOuterPosts);
-    } else if (isLoading) {
-      fetchAwaits.push(resolve);
-    } else {
-      isLoading = true;
-
-      Promise.allSettled(
-        allOuterFeedList.map((feed) => {
-          return blogFetcher(feed);
-        })
-      ).then((allResult) => {
-        allResult.forEach((result) => {
-          if (result.status === "fulfilled") {
-            allOuterPosts.push(...result.value);
-          } else {
-            reject(result.reason);
-          }
-        });
-
-        if (!allOuterPosts.length) {
-          reject(new Error("No feed items"));
-        }
-
-        resolve(allOuterPosts);
-
-        fetchAwaits.forEach((resolveFunction) => {
-          resolveFunction(allOuterPosts);
-        });
-
-        isLoading = false;
-      });
-    }
-  });
+  cache ??= Promise.allSettled(allOuterFeedList.map(blogFetcher)).then((results) =>
+    results.flatMap((result, i) => {
+      if (result.status === "fulfilled") return result.value;
+      console.warn(`[feed] failed to fetch ${allOuterFeedList[i]}:`, result.reason);
+      return [];
+    }),
+  );
+  return cache;
 }

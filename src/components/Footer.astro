@@ -1,79 +1,61 @@
+---
+const links = [
+  { label: "GitHub", href: "https://github.com/komura-c" },
+  { label: "Zenn", href: "https://zenn.dev/komura_c" },
+  { label: "Qiita", href: "https://qiita.com/komura_c" },
+];
+---
+
 <footer class="footer">
   <div class="footer__content">
-    <div class="footer__links">
-      <a href="https://github.com/komura-c" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://zenn.dev/komura_c" target="_blank" rel="noopener">Zenn</a>
-      <a href="https://qiita.com/komura_c" target="_blank" rel="noopener">Qiita</a>
-    </div>
-    <p class="footer__copyright">
-      &copy; 2023-2026 komura-c all rights reserved.
-    </p>
+    <ul class="footer__links">
+      {
+        links.map(({ label, href }) => (
+          <li>
+            <a href={href} target="_blank" rel="noopener me">{label}</a>
+          </li>
+        ))
+      }
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+    <p class="footer__copyright">&copy; 2023-{new Date().getFullYear()} komura-c all rights reserved.</p>
   </div>
-  <div class="footer-pattern"></div>
 </footer>
-<style lang="scss">
-  @use "../styles/mixins.scss" as mx;
 
+<style lang="scss">
   .footer {
-    position: relative;
     background: var(--header-bg);
     color: #fff;
-    padding: 30px 0;
+    padding: 32px 20px;
     text-align: center;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
 
     &__content {
-      position: relative;
-      z-index: 2;
-      max-width: 1100px;
+      max-width: var(--content-width);
       margin: 0 auto;
-      padding: 0 20px;
     }
 
     &__links {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 20px;
-      margin-bottom: 15px;
+      gap: 8px 24px;
+      padding: 0;
+      margin-bottom: 12px;
+      list-style: none;
 
       a {
-        color: rgba(255, 255, 255, 0.9);
-        font-weight: 500;
-        transition: all var(--transition-speed) ease;
+        color: rgb(255 255 255 / 0.9);
+        font-weight: 600;
 
         &:hover {
           color: var(--accent-light);
         }
       }
-
-      @include mx.sp {
-        gap: 15px;
-        flex-wrap: wrap;
-      }
     }
 
     &__copyright {
-      margin: 0;
-      font-weight: 500;
-      color: rgba(255, 255, 255,  0.8);
-      font-size: 14px;
-    }
-
-    .footer-pattern {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-image:
-        radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 1%, transparent 5%),
-        radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.1) 1%, transparent 5%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 1%, transparent 5%);
-      background-size: 60px 60px;
-      opacity: 0.6;
-      z-index: 1;
-      transform: rotate(180deg);
+      color: rgb(255 255 255 / 0.75);
+      font-size: 0.85rem;
     }
   }
 </style>
