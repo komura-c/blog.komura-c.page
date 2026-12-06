@@ -14,7 +14,6 @@ export interface Props {
     modifiedTime?: Date;
     tags: string[];
   };
-  hero?: boolean;
   noindex?: boolean;
 }
 
@@ -23,7 +22,6 @@ const {
   description = BLOG_SITE_DESCRIPTION,
   ogImage = "/og/index.png",
   article,
-  hero = false,
   noindex = false,
 } = Astro.props;
 
@@ -124,7 +122,7 @@ const jsonLd = article
   <body>
     <a class="skip-link" href="#main">本文へスキップ</a>
     <div class="page-bg">
-      <BlogHeader hero={hero} />
+      <BlogHeader />
       <main id="main">
         <slot />
       </main>

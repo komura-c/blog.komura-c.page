@@ -32,10 +32,10 @@ const countOf = (value: string) =>
 const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
 ---
 
-<Layout hero>
+<Layout>
   <section class="section feed" aria-labelledby="feed-title">
     <div class="feed__head">
-      <h2 id="feed-title" class="section-title">記事一覧</h2>
+      <h1 id="feed-title" class="section-title">記事一覧</h1>
       <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions. -->
       <fieldset class="filters">
         <legend class="visually-hidden">掲載先で絞り込み</legend>

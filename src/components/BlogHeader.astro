@@ -1,17 +1,10 @@
 ---
 import AstroLink from "./AstroLink.astro";
 import ThemeToggle from "./ThemeToggle.astro";
-import { BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
-
-export interface Props {
-  /** Show the large site description band (used on the top page). */
-  hero?: boolean;
-}
-
-const { hero = false } = Astro.props;
+import { BLOG_SITE_TITLE } from "../config";
 ---
 
-<header class:list={["blog-header", { "blog-header--hero": hero }]}>
+<header class="blog-header">
   <div class="blog-header__content">
     <div class="blog-header__top">
       <AstroLink class="site-title" href="/">{BLOG_SITE_TITLE}</AstroLink>
@@ -27,7 +20,6 @@ const { hero = false } = Astro.props;
         <ThemeToggle />
       </nav>
     </div>
-    {hero && <p class="site-description">{BLOG_SITE_DESCRIPTION}</p>}
   </div>
   <div class="header-pattern" aria-hidden="true"></div>
 </header>
@@ -43,14 +35,6 @@ const { hero = false } = Astro.props;
     overflow: hidden;
     border-bottom: 1px solid rgb(255 255 255 / 0.18);
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
-
-    &--hero {
-      padding: 20px 20px 56px;
-
-      @include mx.sp {
-        padding-bottom: 40px;
-      }
-    }
 
     &__content {
       position: relative;
@@ -123,19 +107,6 @@ const { hero = false } = Astro.props;
     }
   }
 
-  .site-description {
-    margin-top: 28px;
-    font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: 0.01em;
-    font-feature-settings: "palt";
-    text-wrap: balance;
-
-    @include mx.sp {
-      margin-top: 24px;
-    }
-  }
 
   .header-pattern {
     position: absolute;
