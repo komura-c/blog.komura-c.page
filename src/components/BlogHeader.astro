@@ -25,17 +25,85 @@ import { BLOG_SITE_TITLE } from "../config";
   <div class="header-pattern" aria-hidden="true"></div>
 </header>
 
+<script>
+  // Reading down the page the header gets out of the way; scrolling back up brings it back, which is
+  // usually when a reader wants to go somewhere else. A header that never leaves would keep a slice of
+  // a phone screen covered the whole time.
+  let controller: AbortController | undefined;
+
+  function setUpHeader() {
+    controller = new AbortController();
+    const { signal } = controller;
+    const header = document.querySelector<HTMLElement>(".blog-header");
+    if (!header) return;
+
+    let lastY = scrollY;
+    let queued = false;
+    let holdUntil = 0;
+
+    const setHidden = (hidden: boolean) => {
+      header.classList.toggle("is-hidden", hidden);
+      // Sticky things further down (the table of contents) step below the header while it shows.
+      document.documentElement.style.setProperty("--header-offset", hidden ? "0px" : `${header.offsetHeight}px`);
+    };
+
+    const update = () => {
+      queued = false;
+      const delta = scrollY - lastY;
+      lastY = scrollY;
+      // A jump to a heading above would otherwise count as scrolling up and cover that heading.
+      if (performance.now() < holdUntil) return;
+      if (scrollY <= header.offsetHeight) setHidden(false);
+      else if (delta > 4) setHidden(true);
+      else if (delta < -4) setHidden(false);
+    };
+
+    addEventListener(
+      "scroll",
+      () => {
+        if (!queued) requestAnimationFrame(update);
+        queued = true;
+      },
+      { passive: true, signal },
+    );
+    document.addEventListener(
+      "click",
+      (event) => {
+        if ((event.target as Element).closest?.('a[href^="#"]:not([href="#main"])')) {
+          holdUntil = performance.now() + 1000;
+          setHidden(true);
+        }
+      },
+      { capture: true, signal },
+    );
+    // Keyboard users tabbing into the header must be able to see where they are.
+    header.addEventListener("focusin", () => setHidden(false), { signal });
+    setHidden(false);
+  }
+
+  document.addEventListener("astro:page-load", setUpHeader);
+  document.addEventListener("astro:before-swap", () => controller?.abort());
+</script>
+
 <style lang="scss">
   @use "../styles/mixins.scss" as mx;
 
   .blog-header {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 40;
     padding: 16px 20px;
     background: var(--header-bg);
     color: #fff;
     overflow: hidden;
     border-bottom: 1px solid rgb(255 255 255 / 0.18);
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.1);
+    transition: transform 0.25s ease;
+
+    // The extra 12px takes the shadow out of view too.
+    &.is-hidden {
+      transform: translateY(calc(-100% - 12px));
+    }
 
     @include mx.sp {
       padding-inline: 16px;

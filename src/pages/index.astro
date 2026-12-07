@@ -36,7 +36,7 @@ const filterCss = popularTags
           <ul class="posts-grid" role="list">
             {pinnedPosts.map((post) => (
               <li>
-                <PostCard post={post} showDescription={false} />
+                <PostCard post={post} compact />
               </li>
             ))}
           </ul>
@@ -105,6 +105,27 @@ const filterCss = popularTags
   .pinned {
     margin-bottom: 40px;
 
+    // Three stacked cards took about one and a half screens on phones; side by side they take
+    // one card's height and the list starts right below.
+    @media (max-width: 639px) {
+      .posts-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 82%;
+        gap: 12px;
+        margin-inline: -16px;
+        padding: 4px 16px 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 16px;
+        scrollbar-width: none;
+
+        > li {
+          scroll-snap-align: start;
+        }
+      }
+    }
+
     &__title {
       margin-bottom: 12px;
       font-size: 1.1rem;
@@ -117,6 +138,19 @@ const filterCss = popularTags
     gap: 8px;
     padding: 0;
     border: 0;
+
+    // Nine chips wrapped to four lines on phones; one row that scrolls sideways keeps the list
+    // close to the top. The row runs to the screen edges so a cut-off chip hints at the rest.
+    @media (max-width: 639px) {
+      flex-wrap: nowrap;
+      // A fieldset is min-content wide by default and would never scroll.
+      min-inline-size: 0;
+      width: calc(100% + 32px);
+      margin-inline: -16px;
+      padding: 2px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
   }
 
   .filter-chip {
@@ -131,6 +165,8 @@ const filterCss = popularTags
     font-weight: 600;
     color: var(--text-light);
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all var(--transition-speed) ease;
 
     input {
@@ -175,6 +211,8 @@ const filterCss = popularTags
 
   .filters__more {
     align-self: center;
+    flex-shrink: 0;
+    white-space: nowrap;
     margin-left: 4px;
     font-size: 0.85rem;
     font-weight: 600;

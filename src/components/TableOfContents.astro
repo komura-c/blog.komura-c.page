@@ -89,8 +89,9 @@ const { headings, variant } = Astro.props;
 
   .toc--sidebar {
     position: sticky;
-    top: 32px;
-    max-height: calc(100dvh - 64px);
+    top: calc(32px + var(--header-offset, 0px));
+    max-height: calc(100dvh - 64px - var(--header-offset, 0px));
+    transition: top 0.25s ease;
     overflow-y: auto;
   }
 
