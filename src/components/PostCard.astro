@@ -6,11 +6,9 @@ import SourceBadge from "./SourceBadge.astro";
 
 export interface Props {
   post: Article;
-  /** No description, for cards shown side by side above the list. */
-  compact?: boolean;
 }
 
-const { post, compact = false } = Astro.props;
+const { post } = Astro.props;
 ---
 
 <article
@@ -37,7 +35,6 @@ const { post, compact = false } = Astro.props;
       )
     }
   </h2>
-  {!compact && post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
   <div class="post-card__footer">
     <SourceBadge source={post.source} external={!post.isMySite} />
     {
@@ -118,15 +115,6 @@ const { post, compact = false } = Astro.props;
       .post-card:hover & {
         color: var(--primary-color);
       }
-    }
-
-    &__desc {
-      font-size: 0.88rem;
-      color: var(--text-light);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     &__footer {

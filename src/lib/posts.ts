@@ -13,7 +13,6 @@ export function toArticle({ id, data }: Post): Article {
     pubDate: data.pubDate,
     isMySite: true,
     source: "blog",
-    description: data.description,
     tags: data.tags,
   };
 }

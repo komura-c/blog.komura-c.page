@@ -40,15 +40,10 @@ export async function blogFetcher(url: string): Promise<Article[]> {
         pubDate,
         isMySite: false,
         source: sourceByHostname[hostname] ?? "other",
-        description: summarise(item.contentSnippet ?? item.summary),
       },
     ];
   });
 }
-
-// Some feeds put the whole article in the content, so only the opening is kept; the card
-// shows two lines of it.
-const summarise = (text?: string) => text?.replace(/\s+/g, " ").trim().slice(0, 140) || undefined;
 
 const extractMyPosts = (hostname: string, items: Parser.Item[]) => {
   if (hostname === "tech-blog.voicy.jp") {
