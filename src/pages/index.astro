@@ -154,6 +154,9 @@ const filterCss = popularTags
   }
 
   .filter-chip {
+    // Contains the hidden radio: positioned against an ancestor outside the scrolling row, it
+    // escaped the row's clipping and widened the page on phones, letting it be pinched out.
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
