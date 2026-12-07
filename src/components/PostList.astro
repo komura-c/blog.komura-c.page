@@ -176,6 +176,13 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
         position: relative;
         z-index: 1;
       }
+
+      // On phones the full tag set wraps to several lines per post; the rest are on the post itself.
+      @media (max-width: 639px) {
+        .tag-chip:nth-of-type(n + 3) {
+          display: none;
+        }
+      }
     }
   }
 </style>

@@ -1,9 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PostList from "../components/PostList.astro";
+import PostCard from "../components/PostCard.astro";
 import { getAllArticles, getAllTags } from "../lib/posts";
+import { pinnedPostUrls } from "../data/pinnedPosts";
 
 const allPosts = await getAllArticles();
+const pinnedPosts = pinnedPostUrls.flatMap((url) => {
+  const post = allPosts.find((article) => article.url === url);
+  if (!post) console.warn(`[pinned] ${url} in src/data/pinnedPosts.ts is not a published post`);
+  return post ? [post] : [];
+});
 
 // The tags readers most likely came for; the rest are one click away on /tags/.
 const popularTags = getAllTags(allPosts).slice(0, 8);
@@ -21,8 +28,22 @@ const filterCss = popularTags
 
 <Layout>
   <section class="section feed" aria-labelledby="feed-title">
+    <h1 id="feed-title" class="section-title">記事一覧</h1>
+    {
+      pinnedPosts.length > 0 && (
+        <section class="pinned" aria-labelledby="pinned-title">
+          <h2 id="pinned-title" class="pinned__title">おすすめ記事</h2>
+          <ul class="posts-grid" role="list">
+            {pinnedPosts.map((post) => (
+              <li>
+                <PostCard post={post} showDescription={false} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
     <div class="feed__head">
-      <h1 id="feed-title" class="section-title">記事一覧</h1>
       <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions.
            The script below only mirrors the choice in ?tag= so it can be shared and restored. -->
       <fieldset class="filters">
@@ -79,9 +100,14 @@ const filterCss = popularTags
     justify-content: space-between;
     gap: 12px 24px;
     margin-bottom: 24px;
+  }
 
-    .section-title {
-      margin: 0;
+  .pinned {
+    margin-bottom: 40px;
+
+    &__title {
+      margin-bottom: 12px;
+      font-size: 1.1rem;
     }
   }
 

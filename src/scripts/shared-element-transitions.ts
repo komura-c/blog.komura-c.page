@@ -33,18 +33,30 @@ function namedIn(group: HTMLElement) {
   return group.dataset.vtName ? [group, ...inner] : inner;
 }
 
-function pair(oldDoc: Document, newDoc: Document, from: URL, to: URL) {
+// A post can be linked twice on one page (a latest-post card and its row in the list). Two elements
+// with one view-transition-name abort the whole transition, so only one group per page is named:
+// the one that was clicked, otherwise the first.
+function oneGroup(groups: HTMLElement[], source?: Element) {
+  const clicked = source && groups.find((group) => group.contains(source));
+  return groups.length ? [clicked ?? groups[0]] : [];
+}
+
+function pair(oldDoc: Document, newDoc: Document, from: URL, to: URL, source?: Element) {
   // Names left over from the previous navigation would morph unrelated elements.
   oldDoc.querySelectorAll<HTMLElement>("[data-vt-name]").forEach((el) => (el.style.viewTransitionName = ""));
 
-  const oldNames = applyNames(groupsLinkingTo(oldDoc, to, from).flatMap(namedIn));
-  const newNames = applyNames(groupsLinkingTo(newDoc, from, to).flatMap(namedIn));
+  const oldNames = applyNames(oneGroup(groupsLinkingTo(oldDoc, to, from), source).flatMap(namedIn));
+  const newNames = applyNames(oneGroup(groupsLinkingTo(newDoc, from, to)).flatMap(namedIn));
 
   // The other side of each pair is the matching element on the opposite page.
-  const pick = (doc: Document, names: Set<string>) =>
-    [...doc.querySelectorAll<HTMLElement>("[data-vt-name]")].filter(
-      (el) => names.has(el.dataset.vtName!) && !el.style.viewTransitionName,
-    );
+  const pick = (doc: Document, names: Set<string>) => {
+    const picked = new Map<string, HTMLElement>();
+    for (const el of doc.querySelectorAll<HTMLElement>("[data-vt-name]")) {
+      const name = el.dataset.vtName!;
+      if (names.has(name) && !el.style.viewTransitionName && !picked.has(name)) picked.set(name, el);
+    }
+    return picked.values();
+  };
   applyNames(pick(newDoc, oldNames));
   applyNames(pick(oldDoc, newNames));
 }
@@ -55,6 +67,6 @@ document.addEventListener("astro:before-preparation", (event) => {
   // but before astro:before-swap, so both pages are named here.
   event.loader = async () => {
     await load();
-    if (event.newDocument) pair(document, event.newDocument, event.from, event.to);
+    if (event.newDocument) pair(document, event.newDocument, event.from, event.to, event.sourceElement);
   };
 });

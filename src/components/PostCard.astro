@@ -6,9 +6,10 @@ import SourceBadge from "./SourceBadge.astro";
 
 export interface Props {
   post: Article;
+  showDescription?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, showDescription = true } = Astro.props;
 ---
 
 <article
@@ -35,7 +36,7 @@ const { post } = Astro.props;
       )
     }
   </h2>
-  {post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
+  {showDescription && post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
   <div class="post-card__footer">
     <SourceBadge source={post.source} external={!post.isMySite} />
     {
