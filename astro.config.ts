@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 import remarkLinkCard from "remark-link-card-plus";
+import remarkLinkCardExtras from "./src/lib/remarkLinkCardExtras";
 import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 
 // https://astro.build/config
@@ -30,7 +31,7 @@ export default defineConfig({
       // a sentence or as [title](url) stay plain links.
       // cache saves the OGP images and favicons into public/ at build time, so readers' browsers
       // fetch them from this site instead of from the linked site and Google's favicon service.
-      remarkPlugins: [[remarkLinkCard, { cache: true }]],
+      remarkPlugins: [[remarkLinkCard, { cache: true }], remarkLinkCardExtras],
       rehypePlugins: [rehypeExternalLinks],
     }),
     shikiConfig: {
