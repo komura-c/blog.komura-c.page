@@ -44,6 +44,18 @@ export function getAllTags(articles: Article[]): { tag: string; count: number }[
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ja"));
 }
 
+/** Other articles sharing the most tags with `article`, newest first among ties. */
+export function getRelatedArticles(articles: Article[], article: Article, limit = 3): Article[] {
+  const tags = new Set(article.tags ?? []);
+  return articles
+    .filter((other) => other.url !== article.url)
+    .map((other) => ({ other, shared: (other.tags ?? []).filter((tag) => tags.has(tag)).length }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared || b.other.pubDate.valueOf() - a.other.pubDate.valueOf())
+    .slice(0, limit)
+    .map(({ other }) => other);
+}
+
 // Japanese prose has no word boundaries, so count characters instead of words.
 const CHARS_PER_MINUTE = 500;
 

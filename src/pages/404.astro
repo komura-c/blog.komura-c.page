@@ -1,0 +1,62 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PostCard from "../components/PostCard.astro";
+import { getAllArticles } from "../lib/posts";
+
+const latest = (await getAllArticles()).slice(0, 3);
+---
+
+<Layout title="ページが見つかりません" noindex>
+  <section class="section not-found">
+    <p class="not-found__code" aria-hidden="true">404</p>
+    <h1 class="section-title">ページが見つかりません</h1>
+    <p class="not-found__lead">URLが変わったか、ページが削除された可能性があります。</p>
+    <ul class="not-found__links" role="list">
+      <li><a href="/">記事一覧へ</a></li>
+      <li><a href="/search/">記事を検索する</a></li>
+      <li><a href="/tags/">タグから探す</a></li>
+    </ul>
+
+    <h2 class="not-found__subtitle">最近の記事</h2>
+    <ul class="posts-grid" role="list">
+      {
+        latest.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<style lang="scss">
+  .not-found {
+    &__code {
+      color: var(--primary-color);
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    &__lead {
+      margin-top: 12px;
+      color: var(--text-light);
+    }
+
+    &__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin: 24px 0 48px;
+      padding: 0;
+      list-style: none;
+      font-weight: 600;
+    }
+
+    &__subtitle {
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+    }
+  }
+</style>
