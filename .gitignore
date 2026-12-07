@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# OGP images saved by remark-link-card-plus at build time
+public/remark-link-card-plus/
+
 # dependencies
 node_modules/
 
