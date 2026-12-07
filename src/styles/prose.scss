@@ -30,8 +30,16 @@
     font-size: 1.1rem;
   }
 
+  :is(h2, h3):has(.heading-anchor) {
+    position: relative;
+  }
+
+  // Hangs in the margin before the heading, as on GitHub, so the heading text stays where it is.
   .heading-anchor {
-    margin-left: 0.35em;
+    position: absolute;
+    top: 0;
+    right: 100%;
+    padding-right: 0.15em;
     color: var(--text-light);
     font-weight: 400;
     text-decoration: none;
@@ -42,19 +50,13 @@
       content: "#";
     }
 
-    &.is-copied::before {
-      content: "コピーしました";
-      font-size: 0.6em;
-    }
-
     &:hover {
       color: var(--primary-color);
     }
   }
 
   :is(h2, h3):hover .heading-anchor,
-  .heading-anchor:focus-visible,
-  .heading-anchor.is-copied {
+  .heading-anchor:focus-visible {
     opacity: 1;
   }
 

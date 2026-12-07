@@ -160,6 +160,7 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
   <button type="button" class="back-to-top" aria-label="ページの先頭へ戻る">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
   </button>
+  <div class="snackbar" role="status" aria-live="polite"></div>
   <dialog class="image-viewer" aria-label="拡大画像">
     <img alt="" />
   </dialog>
@@ -201,6 +202,17 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       new ResizeObserver(updateOverflow).observe(pre);
     });
   }
+  let snackbarTimer: number | undefined;
+
+  function showSnackbar(message: string) {
+    const snackbar = document.querySelector<HTMLElement>(".snackbar");
+    if (!snackbar) return;
+    snackbar.textContent = message;
+    snackbar.classList.add("is-visible");
+    clearTimeout(snackbarTimer);
+    snackbarTimer = window.setTimeout(() => snackbar.classList.remove("is-visible"), 2000);
+  }
+
   // The "#" is drawn by CSS: text inside the heading would end up in the Pagefind index.
   function addHeadingAnchors() {
     document.querySelectorAll<HTMLHeadingElement>(".prose :is(h2, h3)[id]").forEach((heading) => {
@@ -212,8 +224,7 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       anchor.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(anchor.href);
-          anchor.classList.add("is-copied");
-          setTimeout(() => anchor.classList.remove("is-copied"), 1600);
+          showSnackbar("リンクをコピーしました");
         } catch {
           // The link still moves to the section, so the URL can be copied from the address bar.
         }
@@ -468,6 +479,38 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
 
     &:hover {
       color: var(--primary-color);
+    }
+  }
+
+  .snackbar {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 60;
+    // left: 50% would otherwise cap its width at half the screen and wrap the message.
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #1c222e;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% 8px;
+    transition: opacity var(--transition-speed) ease, translate var(--transition-speed) ease,
+      visibility var(--transition-speed) ease;
+
+    :global(html.dark) & {
+      border: 1px solid rgb(255 255 255 / 0.14);
+    }
+
+    &.is-visible {
+      opacity: 1;
+      visibility: visible;
+      translate: -50% 0;
     }
   }
 
