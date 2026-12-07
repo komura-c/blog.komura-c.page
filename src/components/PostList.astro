@@ -1,0 +1,181 @@
+---
+import type { Article } from "../types/Article";
+import { formatDate } from "../lib/date";
+import { sourceLabels } from "../lib/sources";
+import SourceBadge from "./SourceBadge.astro";
+
+export interface Props {
+  posts: Article[];
+}
+
+const { posts } = Astro.props;
+
+const yearOf = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric" });
+const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).find((p) => p.type === "year")!.value);
+---
+
+<div class="post-list">
+  {
+    [...years].map(([year, items]) => (
+      <section class="post-list__year" aria-labelledby={`year-${year}`}>
+        <h2 class="post-list__year-title" id={`year-${year}`}>
+          {year}
+          <span class="post-list__year-count">{items.length}件</span>
+        </h2>
+        <ul class="post-list__items" role="list">
+          {items.map((post) => (
+            <li class="post-row" data-tags={post.tags?.join(" ")} data-vt-group={post.isMySite ? "" : undefined}>
+              <time
+                datetime={post.pubDate.toISOString()}
+                class="post-row__date"
+                data-vt-name={post.isMySite ? `post-date-${post.id}` : undefined}
+              >
+                {formatDate(post.pubDate)}
+              </time>
+              <div class="post-row__body">
+                <h3 class="post-row__title">
+                  {post.isMySite ? (
+                    <a href={post.url} class="post-row__link" data-vt-name={`post-title-${post.id}`}>
+                      {post.title}
+                    </a>
+                  ) : (
+                    <a href={post.url} class="post-row__link" target="_blank" rel="noopener">
+                      {post.title}
+                      <span class="visually-hidden">（{sourceLabels[post.source]}・新しいタブで開く）</span>
+                    </a>
+                  )}
+                </h3>
+                <div class="post-row__meta">
+                  {!post.isMySite && <SourceBadge source={post.source} external />}
+                  {post.tags?.map((tag) => (
+                    <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip" data-vt-name={`post-tag-${post.id}-${tag}`}>
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style lang="scss">
+  .post-list__year {
+    // Years below the fold are skipped by layout until scrolled near; `auto` keeps the measured
+    // height afterwards so the scrollbar does not jump.
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+
+    & + & {
+      margin-top: 40px;
+    }
+  }
+
+  .post-list__year-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-list__year-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+  }
+
+  .post-list__items {
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-row {
+    position: relative;
+    display: grid;
+    gap: 4px 20px;
+    padding: 14px 12px;
+    margin-inline: -12px;
+    border-radius: 10px;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color var(--transition-speed) ease;
+
+    @media (min-width: 640px) {
+      grid-template-columns: 9em minmax(0, 1fr);
+    }
+
+    &:hover,
+    &:focus-within {
+      background: rgba(var(--primary-color-rgb), 0.06);
+    }
+
+    &__date {
+      padding-top: 2px;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      justify-self: start;
+    }
+
+    &__body {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    &__title {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      // The global balance on headings leaves short first lines; a list row reads better filled.
+      text-wrap: wrap;
+    }
+
+    &__link {
+      color: var(--text-color);
+
+      // Stretch the title link over the whole row while keeping tag links clickable.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          outline: 2px solid rgba(var(--primary-light-rgb), 0.8);
+          outline-offset: 2px;
+        }
+      }
+
+      .post-row:hover & {
+        color: var(--primary-color);
+      }
+    }
+
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+
+      &:empty {
+        display: none;
+      }
+
+      // Only the tags sit above the stretched title link; the source label still opens the post.
+      a {
+        position: relative;
+        z-index: 1;
+      }
+    }
+  }
+</style>

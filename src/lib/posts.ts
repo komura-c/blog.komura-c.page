@@ -30,8 +30,17 @@ export async function getAllArticles(): Promise<Article[]> {
   for (const url of Object.keys(externalPostTags)) {
     if (!outerUrls.has(url)) console.warn(`[tags] ${url} in src/data/externalPostTags.ts is not in any feed`);
   }
-  const tagged = outerPosts.map((post) => ({ ...post, tags: externalPostTags[post.url] }));
+  const tagged = outerPosts.map((post) => ({ ...post, tags: withVoicyTag(post.url, externalPostTags[post.url]) }));
   return [...posts.map(toArticle), ...tagged].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+}
+
+// Posts on Voicy's company blogs are tagged by where they live, so new ones need no entry in
+// externalPostTags to be found under the tag.
+const voicyPublications = ["https://tech-blog.voicy.jp/", "https://zenn.dev/voicy/"];
+
+function withVoicyTag(url: string, tags: string[] = []): string[] {
+  const isVoicy = voicyPublications.some((prefix) => url.startsWith(prefix));
+  return isVoicy && !tags.includes("Voicy") ? [...tags, "Voicy"] : tags;
 }
 
 export function getAllTags(articles: Article[]): { tag: string; count: number }[] {

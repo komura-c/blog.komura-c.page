@@ -1,27 +1,14 @@
 ---
-import { Image } from "astro:assets";
 import type { Article } from "../types/Article";
 import { formatDate } from "../lib/date";
-import ZennIcon from "../assets/zenn-icon.svg";
-import QiitaIcon from "../assets/qiita-icon.png";
-import HatenaIcon from "../assets/hatena-icon.svg";
-import ZennLogoWhite from "../assets/zenn-logo-white.svg";
-import QiitaLogoWhite from "../assets/qiita-logo-white.png";
-import HatenaBlogLogoWhite from "../assets/hatenablog-logo-white.svg";
+import { sourceLabels } from "../lib/sources";
+import SourceBadge from "./SourceBadge.astro";
 
 export interface Props {
   post: Article;
 }
 
 const { post } = Astro.props;
-
-const sourceMeta = {
-  blog: { label: "ブログ記事", icon: undefined, darkIcon: undefined },
-  zenn: { label: "Zenn", icon: ZennIcon, darkIcon: ZennLogoWhite },
-  qiita: { label: "Qiita", icon: QiitaIcon, darkIcon: QiitaLogoWhite },
-  hatena: { label: "Hatena Blog", icon: HatenaIcon, darkIcon: HatenaBlogLogoWhite },
-  other: { label: "外部記事", icon: undefined, darkIcon: undefined },
-}[post.source];
 ---
 
 <article
@@ -43,34 +30,14 @@ const sourceMeta = {
       ) : (
         <a href={post.url} class="post-card__link" target="_blank" rel="noopener">
           {post.title}
-          <span class="visually-hidden">（{sourceMeta.label}・新しいタブで開く）</span>
+          <span class="visually-hidden">（{sourceLabels[post.source]}・新しいタブで開く）</span>
         </a>
       )
     }
   </h2>
   {post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
   <div class="post-card__footer">
-    <span class="post-card__source">
-      {sourceMeta.icon && <Image src={sourceMeta.icon} width={16} height={16} densities={[1, 2, 3]} alt="" class="post-card__icon--light" />}
-      {
-        sourceMeta.darkIcon && (
-          <Image
-            src={sourceMeta.darkIcon}
-            width={post.source === "hatena" ? 24 : 16}
-            height={post.source === "hatena" ? 24 : 16}
-            densities={[1, 2, 3]}
-            alt=""
-            class:list={["post-card__icon--dark", { "post-card__icon--hatena": post.source === "hatena" }]}
-          />
-        )
-      }
-      {sourceMeta.label}
-      {
-        !post.isMySite && (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
-        )
-      }
-    </span>
+    <SourceBadge source={post.source} external={!post.isMySite} />
     {
       post.tags && post.tags.length > 0 && (
         <span class="post-card__tags">
@@ -169,37 +136,6 @@ const sourceMeta = {
       margin-top: 8px;
       padding-top: 12px;
       border-top: 1px solid var(--border-color);
-    }
-
-    &__source {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-light);
-
-      img {
-        border-radius: 3px;
-      }
-    }
-
-    // Dark mode uses the services' official white logos instead of the coloured ones.
-    &__icon--dark {
-      display: none;
-    }
-
-    :global(html.dark) &__icon--light {
-      display: none;
-    }
-
-    :global(html.dark) &__icon--dark {
-      display: block;
-    }
-
-    // The Hatena Blog logo file has wide margins, so it is drawn larger to match the 16px icons.
-    &__icon--hatena {
-      margin: -4px;
     }
 
     &__tags {

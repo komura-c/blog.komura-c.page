@@ -19,7 +19,8 @@ const sourceByHostname: Record<string, ArticleSource> = {
   "zenn.dev": "zenn",
   "qiita.com": "qiita",
   "komura-c.hatenablog.com": "hatena",
-  "tech-blog.voicy.jp": "hatena",
+  // Hosted on Hatena Blog, but to readers it is Voicy's own blog.
+  "tech-blog.voicy.jp": "voicy",
 };
 
 export async function blogFetcher(url: string): Promise<Article[]> {

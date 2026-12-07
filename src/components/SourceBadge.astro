@@ -1,0 +1,81 @@
+---
+import { Image } from "astro:assets";
+import type { ArticleSource } from "../types/Article";
+import { sourceLabels } from "../lib/sources";
+import ZennIcon from "../assets/zenn-icon.svg";
+import QiitaIcon from "../assets/qiita-icon.png";
+import HatenaIcon from "../assets/hatena-icon.svg";
+import ZennLogoWhite from "../assets/zenn-logo-white.svg";
+import QiitaLogoWhite from "../assets/qiita-logo-white.png";
+import HatenaBlogLogoWhite from "../assets/hatenablog-logo-white.svg";
+
+export interface Props {
+  source: ArticleSource;
+  external: boolean;
+}
+
+const { source, external } = Astro.props;
+
+const icons: Partial<Record<ArticleSource, { light: ImageMetadata; dark: ImageMetadata }>> = {
+  zenn: { light: ZennIcon, dark: ZennLogoWhite },
+  qiita: { light: QiitaIcon, dark: QiitaLogoWhite },
+  hatena: { light: HatenaIcon, dark: HatenaBlogLogoWhite },
+  // No official Voicy logo file in the repo yet, so Voicy Tech Blog is shown as text only.
+};
+const icon = icons[source];
+---
+
+<span class="source">
+  {icon && <Image src={icon.light} width={16} height={16} densities={[1, 2, 3]} alt="" class="source__icon--light" />}
+  {
+    icon && (
+      <Image
+        src={icon.dark}
+        width={source === "hatena" ? 24 : 16}
+        height={source === "hatena" ? 24 : 16}
+        densities={[1, 2, 3]}
+        alt=""
+        class:list={["source__icon--dark", { "source__icon--hatena": source === "hatena" }]}
+      />
+    )
+  }
+  {sourceLabels[source]}
+  {
+    external && (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+    )
+  }
+</span>
+
+<style lang="scss">
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-light);
+
+    img {
+      border-radius: 3px;
+    }
+  }
+
+  // Dark mode uses the services' official white logos instead of the coloured ones.
+  .source__icon--dark {
+    display: none;
+  }
+
+  :global(html.dark) .source__icon--light {
+    display: none;
+  }
+
+  :global(html.dark) .source__icon--dark {
+    display: block;
+  }
+
+  // The Hatena Blog logo file has wide margins, so it is drawn larger to match the 16px icons.
+  .source__icon--hatena {
+    margin: -4px;
+  }
+</style>

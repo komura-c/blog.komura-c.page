@@ -1,21 +1,22 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PostCard from "../components/PostCard.astro";
-import type { ArticleSource } from "../types/Article";
-import { getAllArticles } from "../lib/posts";
+import PostList from "../components/PostList.astro";
+import { getAllArticles, getAllTags } from "../lib/posts";
 
 const allPosts = await getAllArticles();
 
-const filters: { value: "all" | ArticleSource; label: string }[] = [
-  { value: "all", label: "すべて" },
-  { value: "blog", label: "このブログ" },
-  { value: "zenn", label: "Zenn" },
-  { value: "qiita", label: "Qiita" },
-  { value: "hatena", label: "Hatena" },
-];
-const countOf = (value: string) =>
-  value === "all" ? allPosts.length : allPosts.filter((post) => post.source === value).length;
-const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
+// The tags readers most likely came for; the rest are one click away on /tags/.
+const popularTags = getAllTags(allPosts).slice(0, 8);
+
+// The rules depend on the tag names, so they are generated here rather than written in SCSS.
+// Year groups with nothing left are hidden too, so no empty headings remain.
+const filterCss = popularTags
+  .map(({ tag }) => {
+    const checked = `.feed:has(.filters input[value=${JSON.stringify(tag)}]:checked)`;
+    const has = `[data-tags~=${JSON.stringify(tag)}]`;
+    return `${checked} .post-row:not(${has}),${checked} .post-list__year:not(:has(.post-row${has})){display:none}`;
+  })
+  .join("\n");
 ---
 
 <Layout>
@@ -23,29 +24,28 @@ const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
     <div class="feed__head">
       <h1 id="feed-title" class="section-title">記事一覧</h1>
       <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions.
-           The script below only mirrors the choice in ?source= so it can be shared and restored. -->
+           The script below only mirrors the choice in ?tag= so it can be shared and restored. -->
       <fieldset class="filters">
-        <legend class="visually-hidden">掲載先で絞り込み</legend>
+        <legend class="visually-hidden">タグで絞り込み</legend>
+        <label class="filter-chip">
+          <input type="radio" name="tag" value="" checked />
+          すべて
+          <span class="filter-chip__count">{allPosts.length}</span>
+        </label>
         {
-          visibleFilters.map(({ value, label }) => (
+          popularTags.map(({ tag, count }) => (
             <label class="filter-chip">
-              <input type="radio" name="source" value={value} checked={value === "all"} />
-              {label}
-              <span class="filter-chip__count">{countOf(value)}</span>
+              <input type="radio" name="tag" value={tag} />
+              {tag}
+              <span class="filter-chip__count">{count}</span>
             </label>
           ))
         }
+        <a href="/tags/" class="filters__more">すべてのタグ</a>
       </fieldset>
     </div>
-    <ul class="posts-grid" role="list">
-      {
-        allPosts.map((post) => (
-          <li data-source={post.source}>
-            <PostCard post={post} />
-          </li>
-        ))
-      }
-    </ul>
+    <style is:inline set:html={filterCss}></style>
+    <PostList posts={allPosts} />
   </section>
 </Layout>
 
@@ -53,15 +53,15 @@ const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
   function syncFilterWithUrl() {
     const filters = document.querySelector<HTMLFieldSetElement>(".filters");
     if (!filters) return;
-    const source = new URLSearchParams(location.search).get("source");
-    const input = source && filters.querySelector<HTMLInputElement>(`input[value="${CSS.escape(source)}"]`);
+    const tag = new URLSearchParams(location.search).get("tag");
+    const input = tag && filters.querySelector<HTMLInputElement>(`input[value="${CSS.escape(tag)}"]`);
     if (input) input.checked = true;
 
     filters.addEventListener("change", (event) => {
       const { value } = event.target as HTMLInputElement;
       const url = new URL(location.href);
-      if (value === "all") url.searchParams.delete("source");
-      else url.searchParams.set("source", value);
+      if (value) url.searchParams.set("tag", value);
+      else url.searchParams.delete("tag");
       // replaceState keeps history.state, which ClientRouter relies on to restore the page.
       history.replaceState(history.state, "", url);
     });
@@ -142,22 +142,15 @@ const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
     }
   }
 
-  @each $source in blog, zenn, qiita, hatena {
-    .feed:has(input[value="#{$source}"]:checked) .posts-grid > li:not([data-source="#{$source}"]) {
-      display: none;
-    }
+  // Year counts are for all posts, so they would be wrong while a tag is picked.
+  .feed:has(.filters input:not([value=""]):checked) :global(.post-list__year-count) {
+    display: none;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .posts-grid > li {
-      animation: rise 0.5s ease both;
-    }
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
+  .filters__more {
+    align-self: center;
+    margin-left: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
   }
 </style>
