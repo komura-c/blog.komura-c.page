@@ -189,9 +189,39 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
         setTimeout(() => (button.textContent = "Copy"), 1600);
       });
       wrapper.append(button);
+
+      // Touch screens hide the scrollbar, so the right edge is shaded while there is more
+      // code to scroll to.
+      const updateOverflow = () => {
+        const hidden = pre.scrollWidth - pre.clientWidth - pre.scrollLeft;
+        wrapper.classList.toggle("has-more", hidden > 1);
+      };
+      pre.addEventListener("scroll", updateOverflow, { passive: true });
+      new ResizeObserver(updateOverflow).observe(pre);
+    });
+  }
+  // The "#" is drawn by CSS: text inside the heading would end up in the Pagefind index.
+  function addHeadingAnchors() {
+    document.querySelectorAll<HTMLHeadingElement>(".prose :is(h2, h3)[id]").forEach((heading) => {
+      if (heading.querySelector(".heading-anchor")) return;
+      const anchor = document.createElement("a");
+      anchor.className = "heading-anchor";
+      anchor.href = `#${encodeURIComponent(heading.id)}`;
+      anchor.setAttribute("aria-label", `「${heading.textContent}」へのリンクをコピー`);
+      anchor.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(anchor.href);
+          anchor.classList.add("is-copied");
+          setTimeout(() => anchor.classList.remove("is-copied"), 1600);
+        } catch {
+          // The link still moves to the section, so the URL can be copied from the address bar.
+        }
+      });
+      heading.append(anchor);
     });
   }
   document.addEventListener("astro:page-load", addCopyButtons);
+  document.addEventListener("astro:page-load", addHeadingAnchors);
 </script>
 
 <style lang="scss">
@@ -233,6 +263,18 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       grid-template-columns: minmax(0, 760px) 240px;
     }
 
+    // Once the margin beside the body can hold the table of contents, the body takes the
+    // centre of the page so it lines up with the post navigation below. Narrower screens keep
+    // the body and contents centred as a pair, which pushes the body left of centre.
+    @media (min-width: 1440px) {
+      grid-template-columns: 1fr minmax(0, 760px) 1fr;
+      max-width: none;
+
+      .article {
+        grid-column: 2;
+      }
+    }
+
     @include mx.sp {
       padding-top: 32px;
     }
@@ -243,6 +285,10 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
 
     @media (min-width: 1080px) {
       display: block;
+    }
+
+    @media (min-width: 1440px) {
+      max-width: 240px;
     }
   }
 

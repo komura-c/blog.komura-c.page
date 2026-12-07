@@ -30,6 +30,41 @@
     font-size: 1.1rem;
   }
 
+  .heading-anchor {
+    margin-left: 0.35em;
+    color: var(--text-light);
+    font-weight: 400;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity var(--transition-speed) ease;
+
+    &::before {
+      content: "#";
+    }
+
+    &.is-copied::before {
+      content: "コピーしました";
+      font-size: 0.6em;
+    }
+
+    &:hover {
+      color: var(--primary-color);
+    }
+  }
+
+  :is(h2, h3):hover .heading-anchor,
+  .heading-anchor:focus-visible,
+  .heading-anchor.is-copied {
+    opacity: 1;
+  }
+
+  // Without hover, the mark stays faintly visible so it can be found and tapped.
+  @media (hover: none) {
+    .heading-anchor {
+      opacity: 0.5;
+    }
+  }
+
   a {
     text-decoration: underline;
     text-decoration-color: rgba(var(--primary-color-rgb), 0.4);
@@ -131,6 +166,14 @@
     margin: 0;
     border-radius: 0;
     box-shadow: none;
+
+    // Favicons are the sites' own artwork, and dark ones such as GitHub's vanish on the dark
+    // background, so they get a small light backing.
+    html.dark & {
+      padding: 1px;
+      border-radius: 3px;
+      background: #fff;
+    }
   }
 
   // Fixed size so the card does not jump when the image arrives (the plugin's <img> has no
@@ -202,6 +245,24 @@
 
   .code-block {
     position: relative;
+
+    // An inset shadow rather than a fade to the background, because the code background comes
+    // from the Shiki theme and differs between light and dark.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 1px 1px 1px auto;
+      width: 24px;
+      border-radius: 0 11px 11px 0;
+      box-shadow: inset -16px 0 12px -12px rgb(0 0 0 / 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-speed) ease;
+    }
+
+    &.has-more::after {
+      opacity: 1;
+    }
 
     &:hover .copy-button,
     .copy-button:focus-visible {
