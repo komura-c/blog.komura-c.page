@@ -23,7 +23,7 @@ const sourceMeta = {
 
 <article class:list={["post-card", { "post-card--external": !post.isMySite }]} data-source={post.source}>
   <time datetime={post.pubDate.toISOString()} class="post-card__date">{formatDate(post.pubDate)}</time>
-  <h3 class="post-card__title">
+  <h2 class="post-card__title">
     {
       post.isMySite ? (
         <a href={post.url} class="post-card__link" transition:name={`post-title-${post.id}`}>{post.title}</a>
@@ -34,7 +34,7 @@ const sourceMeta = {
         </a>
       )
     }
-  </h3>
+  </h2>
   {post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
   <div class="post-card__footer">
     <span class="post-card__source">
