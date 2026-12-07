@@ -8,6 +8,5 @@ export interface Article {
   /** Content collection id; set only for posts on this site. */
   id?: string;
   source: ArticleSource;
-  description?: string;
   tags?: string[];
 }
