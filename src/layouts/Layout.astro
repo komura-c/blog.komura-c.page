@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { pageTransition } from "../lib/transitions";
 import BlogHeader from "../components/BlogHeader.astro";
 import Footer from "../components/Footer.astro";
 import { AUTHOR_NAME, AUTHOR_URL, BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
@@ -52,7 +53,7 @@ const jsonLd = article
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" transition:name="page" transition:animate={pageTransition}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -119,6 +120,9 @@ const jsonLd = article
     </script>
 
     <ClientRouter fallback="swap" />
+    <script>
+      import "../scripts/shared-element-transitions";
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">本文へスキップ</a>

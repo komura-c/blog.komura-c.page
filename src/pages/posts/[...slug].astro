@@ -44,16 +44,23 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
           tags.length > 0 && (
             <div class="article-tags" data-pagefind-ignore>
               {tags.map((tag) => (
-                <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip" data-pagefind-filter="tag">{tag}</a>
+                <a
+                  href={`/tags/${encodeURIComponent(tag)}/`}
+                  class="tag-chip"
+                  data-pagefind-filter="tag"
+                  data-vt-name={`post-tag-${entry.id}-${tag}`}
+                >
+                  {tag}
+                </a>
               ))}
             </div>
           )
         }
-        <h1 class="article-title" transition:name={`post-title-${entry.id}`}>{title}</h1>
+        <h1 class="article-title" data-vt-name={`post-title-${entry.id}`}>{title}</h1>
         <div class="article-meta" data-pagefind-ignore>
           <span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-            <time datetime={pubDate.toISOString()} data-pagefind-meta="date">{formatDate(pubDate)}</time> 公開
+            <time datetime={pubDate.toISOString()} data-pagefind-meta="date" data-vt-name={`post-date-${entry.id}`}>{formatDate(pubDate)}</time> 公開
           </span>
           {
             showUpdated && (
