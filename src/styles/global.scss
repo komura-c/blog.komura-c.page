@@ -92,6 +92,9 @@ h2,
 h3,
 h4 {
   text-wrap: balance;
+  // Without phrase-aware breaking, balance splits Japanese mid-word (e.g. 生|成). Browsers
+  // without auto-phrase ignore it and keep balance alone.
+  word-break: auto-phrase;
   font-feature-settings: "palt";
 }
 
