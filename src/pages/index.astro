@@ -105,16 +105,18 @@ const filterCss = popularTags
   .pinned {
     margin-bottom: 40px;
 
-    // Three stacked cards took about one and a half screens on phones; side by side they take
-    // one card's height and the list starts right below.
-    @media (max-width: 639px) {
+    // Three stacked cards took about one and a half screens on phones, and tablets wrapped them
+    // two and one; side by side they take one card's height and the list starts right below.
+    @media (max-width: 959px) {
       .posts-grid {
         grid-template-columns: none;
         grid-auto-flow: column;
-        grid-auto-columns: 82%;
+        grid-auto-columns: min(82%, 320px);
         gap: 12px;
-        margin-inline: -16px;
-        padding: 4px 16px 8px;
+        // A scroller clips the cards' shadow, so it is padded to fit it and the extra space is
+        // taken back with a negative margin.
+        margin: 0 -16px -20px;
+        padding: 4px 16px 28px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scroll-padding-inline: 16px;
@@ -154,6 +156,9 @@ const filterCss = popularTags
   }
 
   .filter-chip {
+    // Contains the hidden radio: positioned against an ancestor outside the scrolling row, it
+    // escaped the row's clipping and widened the page on phones, letting it be pinched out.
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;

@@ -70,14 +70,14 @@ const { post, compact = false } = Astro.props;
     border: 1px solid var(--border-color);
     background: var(--surface);
     box-shadow: var(--card-shadow-soft);
-    transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease,
-      border-color var(--transition-speed) ease;
+    transition: border-color var(--transition-speed) ease, background-color var(--transition-speed) ease;
 
+    // No lift or growing shadow on hover: moving a translucent card made its text shimmer while it
+    // moved.
     &:hover,
     &:focus-within {
-      transform: translateY(-3px);
-      box-shadow: var(--card-shadow);
       border-color: rgba(var(--primary-color-rgb), 0.35);
+      background-image: linear-gradient(rgba(var(--primary-color-rgb), 0.06), rgba(var(--primary-color-rgb), 0.06));
     }
 
     &__date {
