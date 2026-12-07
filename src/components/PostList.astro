@@ -99,23 +99,13 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
     position: relative;
     display: grid;
     gap: 4px 20px;
-    padding: 14px 16px;
+    // A plain list: rows are set apart by dividers only and hover just colours the title. A tinted
+    // background on hover made each row read as a card.
+    padding: 14px 0;
     border-bottom: 1px solid var(--border-color);
-    transition: background-color var(--transition-speed) ease;
 
     @media (min-width: 640px) {
       grid-template-columns: 9em minmax(0, 1fr);
-    }
-
-    // On phones a tap would leave the tint stuck.
-    @media (hover: hover) {
-      &:hover {
-        background: rgba(var(--primary-color-rgb), 0.06);
-      }
-    }
-
-    &:focus-within {
-      background: rgba(var(--primary-color-rgb), 0.06);
     }
 
     &__date {
