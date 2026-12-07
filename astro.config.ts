@@ -7,6 +7,11 @@ import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 export default defineConfig({
   site: "https://blog.komura-c.page",
   trailingSlash: "always",
+  build: {
+    // The site stylesheet is about 7 KB; inlining it saves a render-blocking request on the first
+    // view, which matters more here than caching it across pages.
+    inlineStylesheets: "always",
+  },
   prefetch: {
     prefetchAll: true,
     // "viewport" would prefetch every card on the top page as it scrolls in, which
