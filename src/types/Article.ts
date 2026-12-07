@@ -1,4 +1,4 @@
-export type ArticleSource = "blog" | "zenn" | "qiita" | "hatena" | "other";
+export type ArticleSource = "blog" | "zenn" | "qiita" | "hatena" | "voicy" | "other";
 
 export interface Article {
   title: string;

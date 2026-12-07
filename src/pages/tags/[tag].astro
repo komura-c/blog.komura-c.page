@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import PostCard from "../../components/PostCard.astro";
+import PostList from "../../components/PostList.astro";
 import { getAllArticles, getAllTags } from "../../lib/posts";
 import type { Article } from "../../types/Article";
 
@@ -27,15 +27,7 @@ const { tag, posts } = Astro.props;
       <span class="tag-name" data-vt-name={`tag-${tag}`}>#{tag}</span>
       <span class="count">{posts.length}件</span>
     </h1>
-    <ul class="posts-grid" role="list">
-      {
-        posts.map((post) => (
-          <li>
-            <PostCard post={post} />
-          </li>
-        ))
-      }
-    </ul>
+    <PostList posts={posts} />
   </section>
 </Layout>
 
