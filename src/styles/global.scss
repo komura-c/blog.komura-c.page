@@ -212,4 +212,57 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+
+  // `*` does not match view-transition pseudo-elements, so page transitions are stopped separately.
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+// Theme switch (ThemeToggle.astro): the whole page is captured as one "root" snapshot so the
+// circular reveal covers everything. Without this, the page transition's own names on <html>,
+// the header and post titles would split the page into groups that just cross-fade.
+html.theme-switching {
+  view-transition-name: root !important;
+
+  * {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+// Page transition keyframes, used by src/lib/transitions.ts.
+@keyframes vt-leave-up {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes vt-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes vt-leave-down {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes vt-enter-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
 }

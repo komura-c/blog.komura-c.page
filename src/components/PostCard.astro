@@ -21,12 +21,22 @@ const sourceMeta = {
 }[post.source];
 ---
 
-<article class:list={["post-card", { "post-card--external": !post.isMySite }]} data-source={post.source}>
-  <time datetime={post.pubDate.toISOString()} class="post-card__date">{formatDate(post.pubDate)}</time>
+<article
+  class:list={["post-card", { "post-card--external": !post.isMySite }]}
+  data-source={post.source}
+  data-vt-group={post.isMySite ? "" : undefined}
+>
+  <time
+    datetime={post.pubDate.toISOString()}
+    class="post-card__date"
+    data-vt-name={post.isMySite ? `post-date-${post.id}` : undefined}
+  >
+    {formatDate(post.pubDate)}
+  </time>
   <h3 class="post-card__title">
     {
       post.isMySite ? (
-        <a href={post.url} class="post-card__link" transition:name={`post-title-${post.id}`}>{post.title}</a>
+        <a href={post.url} class="post-card__link" data-vt-name={`post-title-${post.id}`}>{post.title}</a>
       ) : (
         <a href={post.url} class="post-card__link" target="_blank" rel="noopener">
           {post.title}
@@ -50,7 +60,13 @@ const sourceMeta = {
       post.tags && post.tags.length > 0 && (
         <span class="post-card__tags">
           {post.tags.map((tag) => (
-            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip">{tag}</a>
+            <a
+              href={`/tags/${encodeURIComponent(tag)}/`}
+              class="tag-chip"
+              data-vt-name={`post-tag-${post.id}-${tag}`}
+            >
+              {tag}
+            </a>
           ))}
         </span>
       )

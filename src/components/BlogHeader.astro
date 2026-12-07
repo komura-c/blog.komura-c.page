@@ -4,7 +4,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 import { BLOG_SITE_TITLE } from "../config";
 ---
 
-<header class="blog-header">
+<header class="blog-header" transition:name="site-header" transition:animate="none">
   <div class="blog-header__content">
     <div class="blog-header__top">
       <AstroLink class="site-title" href="/">{BLOG_SITE_TITLE}</AstroLink>
