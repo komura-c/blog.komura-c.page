@@ -1,5 +1,7 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { unified } from "@astrojs/markdown-remark";
+import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,6 +19,8 @@ export default defineConfig({
     }),
   ],
   markdown: {
+    // Sätteri turned "--" into an en dash; "oldschool" keeps that instead of an em dash.
+    processor: unified({ rehypePlugins: [rehypeExternalLinks], smartypants: { dashes: "oldschool" } }),
     shikiConfig: {
       themes: {
         light: "github-light",
