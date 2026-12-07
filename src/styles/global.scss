@@ -91,15 +91,15 @@ h1,
 h2,
 h3,
 h4 {
-  text-wrap: balance;
-  // Without phrase-aware breaking, balance splits Japanese mid-word (e.g. 生|成). Browsers
-  // without auto-phrase ignore it and keep balance alone.
-  word-break: auto-phrase;
   font-feature-settings: "palt";
-}
 
-p {
-  text-wrap: pretty;
+  // Balance alone splits Japanese mid-word (e.g. 生|成), and Safari, which has no auto-phrase,
+  // made headings break at odd places. Browsers without phrase-aware breaking keep the
+  // ordinary line filling instead.
+  @supports (word-break: auto-phrase) {
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
 }
 
 img,
