@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
+import remarkLinkCard from "remark-link-card-plus";
 import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 
 // https://astro.build/config
@@ -24,7 +25,14 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    processor: unified({ rehypePlugins: [rehypeExternalLinks] }),
+    processor: unified({
+      // A URL alone on its own line becomes a card with the page's OGP; links written inside
+      // a sentence or as [title](url) stay plain links.
+      // cache saves the OGP images and favicons into public/ at build time, so readers' browsers
+      // fetch them from this site instead of from the linked site and Google's favicon service.
+      remarkPlugins: [[remarkLinkCard, { cache: true }]],
+      rehypePlugins: [rehypeExternalLinks],
+    }),
     shikiConfig: {
       themes: {
         light: "github-light",

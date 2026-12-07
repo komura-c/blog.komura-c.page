@@ -73,6 +73,88 @@
     box-shadow: var(--card-shadow-soft);
   }
 
+  // Link cards from remark-link-card-plus (a URL alone on its own line).
+  .remark-link-card-plus__card {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--background-alt);
+    color: inherit;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: border-color var(--transition-speed) ease;
+
+    &:hover {
+      border-color: rgba(var(--primary-color-rgb), 0.5);
+    }
+  }
+
+  .remark-link-card-plus__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 18px;
+  }
+
+  .remark-link-card-plus__title {
+    font-weight: 700;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .remark-link-card-plus__description {
+    margin-top: 4px;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .remark-link-card-plus__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-light);
+    font-size: 0.8rem;
+  }
+
+  .remark-link-card-plus__favicon {
+    display: inline;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  // Fixed size so the card does not jump when the image arrives (the plugin's <img> has no
+  // width or height).
+  .remark-link-card-plus__thumbnail {
+    flex-shrink: 0;
+    width: 220px;
+    aspect-ratio: 1.91 / 1;
+    align-self: center;
+
+    // OGP images often carry their title as text, so a square crop would cut it off.
+    @media (max-width: 600px) {
+      width: 120px;
+    }
+  }
+
+  .remark-link-card-plus__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   hr {
     border: 0;
     border-top: 1px solid var(--border-color);
