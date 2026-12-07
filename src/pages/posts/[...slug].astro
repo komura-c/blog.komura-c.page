@@ -162,6 +162,9 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
   </button>
   <div class="snackbar" role="status" aria-live="polite"></div>
   <dialog class="image-viewer" aria-label="拡大画像">
+    <button type="button" class="image-viewer__close" aria-label="閉じる">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
     <img alt="" />
   </dialog>
 </Layout>
@@ -180,15 +183,17 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       const button = document.createElement("button");
       button.type = "button";
       button.className = "copy-button";
-      button.textContent = "Copy";
+      button.textContent = "コピー";
+      button.setAttribute("aria-label", "コードをコピー");
+      // The result goes to the snackbar, which screen readers announce, rather than into the
+      // button's own text, which is not read again after a click.
       button.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
-          button.textContent = "Copied!";
+          showSnackbar("コードをコピーしました");
         } catch {
-          button.textContent = "Failed";
+          showSnackbar("コピーできませんでした");
         }
-        setTimeout(() => (button.textContent = "Copy"), 1600);
       });
       wrapper.append(button);
 
@@ -534,6 +539,27 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       max-width: 100%;
       max-height: 92dvh;
       object-fit: contain;
+    }
+
+    // Fixed to the screen corner rather than the image, so it stays put whatever the image's shape.
+    &__close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(0 0 0 / 0.6);
+      color: #fff;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
     }
   }
 

@@ -205,6 +205,9 @@ a {
 
   &::before {
     content: "#";
+    // The empty alternative text keeps screen readers from reading "sharp" before every tag;
+    // browsers without it keep the plain declaration above.
+    content: "#" / "";
     opacity: 0.6;
   }
 
