@@ -105,13 +105,13 @@ const filterCss = popularTags
   .pinned {
     margin-bottom: 40px;
 
-    // Three stacked cards took about one and a half screens on phones; side by side they take
-    // one card's height and the list starts right below.
-    @media (max-width: 639px) {
+    // Three stacked cards took about one and a half screens on phones, and tablets wrapped them
+    // two and one; side by side they take one card's height and the list starts right below.
+    @media (max-width: 959px) {
       .posts-grid {
         grid-template-columns: none;
         grid-auto-flow: column;
-        grid-auto-columns: 82%;
+        grid-auto-columns: min(82%, 320px);
         gap: 12px;
         margin-inline: -16px;
         padding: 4px 16px 8px;

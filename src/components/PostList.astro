@@ -99,8 +99,10 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
     position: relative;
     display: grid;
     gap: 4px 20px;
-    padding: 14px 12px;
-    margin-inline: -12px;
+    // The tint on hover reaches 16px past the text on each side, so the text is not tight against
+    // its edge.
+    padding: 14px 16px;
+    margin-inline: -16px;
     border-radius: 10px;
     border-bottom: 1px solid var(--border-color);
     transition: background-color var(--transition-speed) ease;
@@ -109,7 +111,13 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
       grid-template-columns: 9em minmax(0, 1fr);
     }
 
-    &:hover,
+    // Rows run to the screen edge on phones, where a tap would leave the tint stuck.
+    @media (hover: hover) {
+      &:hover {
+        background: rgba(var(--primary-color-rgb), 0.06);
+      }
+    }
+
     &:focus-within {
       background: rgba(var(--primary-color-rgb), 0.06);
     }
