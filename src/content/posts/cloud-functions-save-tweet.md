@@ -1,7 +1,7 @@
 ---
 title: "CloudFunctionsから上限までツイート保存"
 description: "CloudFunctionsから上限までツイート保存"
-tags: "CloudFunctions"
+tags: "CloudFunctions, Firebase, TwitterAPI"
 pubDate: "2020-09-29 00:00:00 +0900"
 heroImage: ""
 draft: false

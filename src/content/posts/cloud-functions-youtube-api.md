@@ -1,7 +1,7 @@
 ---
 title: "CloudFunctionsからYouTubeAPIで特定チャンネル動画を取得する"
 description: "CloudFunctionsからYouTubeAPIで特定チャンネル動画を取得する"
-tags: "CloudFunctions"
+tags: "CloudFunctions, Firebase, YouTubeAPI"
 pubDate: "2020-09-28 00:00:00 +0900"
 heroImage: ""
 draft: false
