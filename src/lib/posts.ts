@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { Article } from "../types/Article";
+import { getAllOuterPosts } from "./GetAllOuterPosts";
+import { externalPostTags } from "../data/externalPostTags";
 
 export type Post = CollectionEntry<"posts">;
 
@@ -21,10 +23,21 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-export function getAllTags(posts: Post[]): { tag: string; count: number }[] {
+/** This blog's posts and the external feeds together, newest first: the order of the top page. */
+export async function getAllArticles(): Promise<Article[]> {
+  const [posts, outerPosts] = await Promise.all([getPublishedPosts(), getAllOuterPosts()]);
+  const outerUrls = new Set(outerPosts.map((post) => post.url));
+  for (const url of Object.keys(externalPostTags)) {
+    if (!outerUrls.has(url)) console.warn(`[tags] ${url} in src/data/externalPostTags.ts is not in any feed`);
+  }
+  const tagged = outerPosts.map((post) => ({ ...post, tags: externalPostTags[post.url] }));
+  return [...posts.map(toArticle), ...tagged].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+}
+
+export function getAllTags(articles: Article[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const post of posts) {
-    for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  for (const article of articles) {
+    for (const tag of article.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
   return [...counts]
     .map(([tag, count]) => ({ tag, count }))

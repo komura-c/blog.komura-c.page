@@ -1,7 +1,7 @@
 ---
 title: "AngularでFroalaEditorを使う"
 description: "AngularでFroalaEditorを使う"
-tags: "Angular"
+tags: "Angular, FroalaEditor, Firebase"
 pubDate: "2020-08-28 00:00:00 +0900"
 heroImage: ""
 draft: false

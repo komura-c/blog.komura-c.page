@@ -1,15 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PostCard from "../components/PostCard.astro";
-import type { Article, ArticleSource } from "../types/Article";
-import { getAllOuterPosts } from "../lib/GetAllOuterPosts";
-import { getPublishedPosts, toArticle } from "../lib/posts";
+import type { ArticleSource } from "../types/Article";
+import { getAllArticles } from "../lib/posts";
 
-const mySiteArticles: Article[] = (await getPublishedPosts()).map(toArticle);
-const outerPosts = await getAllOuterPosts();
-const allPosts = [...mySiteArticles, ...outerPosts].sort(
-  (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
-);
+const allPosts = await getAllArticles();
 
 const filters: { value: "all" | ArticleSource; label: string }[] = [
   { value: "all", label: "すべて" },

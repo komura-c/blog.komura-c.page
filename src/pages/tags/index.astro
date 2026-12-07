@@ -1,8 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getAllTags, getPublishedPosts } from "../../lib/posts";
+import { getAllArticles, getAllTags } from "../../lib/posts";
 
-const tags = getAllTags(await getPublishedPosts());
+const tags = getAllTags(await getAllArticles());
 ---
 
 <Layout title="タグ一覧" description="このブログの記事をタグごとに探せます">

@@ -1,19 +1,20 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PostCard from "../../components/PostCard.astro";
-import { getAllTags, getPublishedPosts, toArticle, type Post } from "../../lib/posts";
+import { getAllArticles, getAllTags } from "../../lib/posts";
+import type { Article } from "../../types/Article";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return getAllTags(posts).map(({ tag }) => ({
+  const articles = await getAllArticles();
+  return getAllTags(articles).map(({ tag }) => ({
     params: { tag },
-    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+    props: { tag, posts: articles.filter((article) => article.tags?.includes(tag)) },
   }));
 }
 
 interface Props {
   tag: string;
-  posts: Post[];
+  posts: Article[];
 }
 
 const { tag, posts } = Astro.props;
@@ -30,7 +31,7 @@ const { tag, posts } = Astro.props;
       {
         posts.map((post) => (
           <li>
-            <PostCard post={toArticle(post)} />
+            <PostCard post={post} />
           </li>
         ))
       }
