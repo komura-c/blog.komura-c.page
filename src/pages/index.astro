@@ -3,7 +3,6 @@ import Layout from "../layouts/Layout.astro";
 import PostList from "../components/PostList.astro";
 import PostCard from "../components/PostCard.astro";
 import { getAllArticles, getAllTags } from "../lib/posts";
-import { AUTHOR_URL } from "../config";
 import { pinnedPostUrls } from "../data/pinnedPosts";
 
 const allPosts = await getAllArticles();
@@ -29,17 +28,6 @@ const filterCss = popularTags
 
 <Layout>
   <section class="section feed" aria-labelledby="feed-title">
-    <!-- Tells a first-time visitor whose blog this is before the list starts. -->
-    <div class="intro">
-      <p class="intro__name">komura-c</p>
-      <p class="intro__text">
-        Voicy でプロダクトエンジニアをしています。Angular を中心とした Web フロントエンドと、AI を使った開発について書いています。
-      </p>
-      <p class="intro__links">
-        <a href="/talks/">登壇資料</a>
-        <a href={AUTHOR_URL} target="_blank" rel="noopener me">GitHub<span class="visually-hidden">（新しいタブで開く）</span></a>
-      </p>
-    </div>
     <h1 id="feed-title" class="section-title">記事一覧</h1>
     {
       pinnedPosts.length > 0 && (
@@ -104,30 +92,6 @@ const filterCss = popularTags
 
 <style lang="scss">
   @use "../styles/mixins.scss" as mx;
-
-  .intro {
-    margin-bottom: 40px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--border-color);
-
-    &__name {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    &__text {
-      margin-top: 6px;
-      color: var(--text-light);
-    }
-
-    &__links {
-      display: flex;
-      gap: 16px;
-      margin-top: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-  }
 
   .feed__head {
     display: flex;
