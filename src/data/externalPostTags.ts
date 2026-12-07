@@ -4,15 +4,15 @@
 export const externalPostTags: Record<string, string[]> = {
   // tech-blog.voicy.jp
   "https://tech-blog.voicy.jp/entry/devin-slack-automate-bug-investigation": ["Devin", "SlackAPI", "AI"],
-  "https://tech-blog.voicy.jp/entry/inside_story_for_developing_short_video_generation": ["AI", "動画生成"],
+  "https://tech-blog.voicy.jp/entry/inside_story_for_developing_short_video_generation": ["AI", "動画生成", "Voicy"],
   "https://tech-blog.voicy.jp/entry/podcast-generating-app-on-dify": ["Dify", "AI"],
   "https://tech-blog.voicy.jp/entry/startup-angular-3years": ["Angular", "コミュニティ"],
-  "https://tech-blog.voicy.jp/entry/2023/05/19/130952": ["技術書典"],
+  "https://tech-blog.voicy.jp/entry/2023/05/19/130952": ["技術書典", "Voicy"],
   "https://tech-blog.voicy.jp/entry/2022/12/11/235929": ["音声", "動画生成"],
-  "https://tech-blog.voicy.jp/entry/2022/11/30/210513": ["ブログリレー"],
+  "https://tech-blog.voicy.jp/entry/2022/11/30/210513": ["ブログリレー", "Voicy"],
   "https://tech-blog.voicy.jp/entry/2022/11/24/103519": ["Angular"],
-  "https://tech-blog.voicy.jp/entry/2022/10/31/201625": ["ブログリレー"],
-  "https://tech-blog.voicy.jp/entry/2022/09/08/115318": ["技術書典"],
+  "https://tech-blog.voicy.jp/entry/2022/10/31/201625": ["ブログリレー", "Voicy"],
+  "https://tech-blog.voicy.jp/entry/2022/09/08/115318": ["技術書典", "Voicy"],
   "https://tech-blog.voicy.jp/entry/2022/07/19/101954": ["ffmpeg", "WebAssembly"],
   "https://tech-blog.voicy.jp/entry/2021/12/13/053054": ["音声", "WebSpeechAPI"],
 

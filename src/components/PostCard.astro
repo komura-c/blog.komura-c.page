@@ -6,7 +6,7 @@ import SourceBadge from "./SourceBadge.astro";
 
 export interface Props {
   post: Article;
-  /** No description and a one-line footer, for cards shown side by side above the list. */
+  /** No description, for cards shown side by side above the list. */
   compact?: boolean;
 }
 
@@ -14,7 +14,7 @@ const { post, compact = false } = Astro.props;
 ---
 
 <article
-  class:list={["post-card", { "post-card--external": !post.isMySite, "post-card--compact": compact }]}
+  class:list={["post-card", { "post-card--external": !post.isMySite }]}
   data-source={post.source}
   data-vt-group={post.isMySite ? "" : undefined}
 >
@@ -131,11 +131,6 @@ const { post, compact = false } = Astro.props;
 
     &__footer {
       display: flex;
-      flex-wrap: wrap;
-
-      .post-card--compact & {
-        flex-wrap: nowrap;
-      }
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -148,26 +143,16 @@ const { post, compact = false } = Astro.props;
       position: relative;
       z-index: 1;
       display: flex;
+      flex: 1;
       flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 6px;
-
-      // Tags that do not fit next to the source wrap to a second row, which is clipped away.
-      .post-card--compact & {
-        flex: 1;
-        justify-content: flex-end;
-        min-width: 0;
-        max-height: calc(1lh + 4px);
-        overflow: hidden;
-        // Matches the chips, so 1lh + their 2px padding is one row.
-        font-size: 0.8rem;
-      }
-
-      // On phones the full tag set wraps to several lines; the rest are on the post itself.
-      @media (max-width: 639px) {
-        .tag-chip:nth-of-type(n + 3) {
-          display: none;
-        }
-      }
+      min-width: 0;
+      // Tags that do not fit next to the source wrap to a second row, which is clipped away so the
+      // footer stays one line. font-size matches the chips, so 1lh + their 2px padding is one row.
+      max-height: calc(1lh + 4px);
+      overflow: hidden;
+      font-size: 0.8rem;
     }
   }
 </style>
