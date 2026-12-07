@@ -1,7 +1,7 @@
 ---
 title: "当サイトをAstro3.0にアップデートしました！"
 description: "当サイトをAstro3.0にアップデートしました！"
-tags: "Astro"
+tags: "Astro, ViewTransitions"
 pubDate: "2023-09-01 01:57:35 +0900"
 heroImage: ""
 draft: false

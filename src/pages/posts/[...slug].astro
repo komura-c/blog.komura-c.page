@@ -4,23 +4,32 @@ import Layout from "../../layouts/Layout.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import ShareButtons from "../../components/ShareButtons.astro";
 import { formatDate } from "../../lib/date";
-import { getPublishedPosts, readingMinutes, type Post } from "../../lib/posts";
+import { getAllArticles, getPublishedPosts, readingMinutes, type Post } from "../../lib/posts";
+import type { Article } from "../../types/Article";
 import "../../styles/prose.scss";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((entry, i) => ({
-    params: { slug: entry.id },
-    // Posts are sorted newest first, so the next-older post is i + 1.
-    props: { entry, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  const [posts, articles] = await Promise.all([getPublishedPosts(), getAllArticles()]);
+  return posts.map((entry) => {
+    // Neighbours follow the top page, external posts included; it is sorted newest first.
+    const i = articles.findIndex((article) => article.isMySite && article.id === entry.id);
+    return { params: { slug: entry.id }, props: { entry, newer: articles[i - 1], older: articles[i + 1] } };
+  });
 }
 
 interface Props {
   entry: Post;
-  newer?: Post;
-  older?: Post;
+  newer?: Article;
+  older?: Article;
 }
+
+const sourceLabels: Record<Article["source"], string> = {
+  blog: "このブログ",
+  zenn: "Zenn",
+  qiita: "Qiita",
+  hatena: "Hatena Blog",
+  other: "外部記事",
+};
 
 const { entry, newer, older } = Astro.props;
 const { title, description, pubDate, updatedDate, heroImage, tags } = entry.data;
@@ -44,16 +53,23 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
           tags.length > 0 && (
             <div class="article-tags" data-pagefind-ignore>
               {tags.map((tag) => (
-                <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip" data-pagefind-filter="tag">{tag}</a>
+                <a
+                  href={`/tags/${encodeURIComponent(tag)}/`}
+                  class="tag-chip"
+                  data-pagefind-filter="tag"
+                  data-vt-name={`post-tag-${entry.id}-${tag}`}
+                >
+                  {tag}
+                </a>
               ))}
             </div>
           )
         }
-        <h1 class="article-title" transition:name={`post-title-${entry.id}`}>{title}</h1>
+        <h1 class="article-title" data-vt-name={`post-title-${entry.id}`}>{title}</h1>
         <div class="article-meta" data-pagefind-ignore>
           <span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-            <time datetime={pubDate.toISOString()} data-pagefind-meta="date">{formatDate(pubDate)}</time> 公開
+            <time datetime={pubDate.toISOString()} data-pagefind-meta="date" data-vt-name={`post-date-${entry.id}`}>{formatDate(pubDate)}</time> 公開
           </span>
           {
             showUpdated && (
@@ -89,21 +105,31 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
 
   <nav class="post-nav" aria-label="前後の記事">
     {
-      newer ? (
-        <a href={`/posts/${newer.id}/`} class="post-nav__link post-nav__link--newer">
-          <span class="post-nav__label">← 新しい記事</span>
-          <span class="post-nav__title">{newer.data.title}</span>
-        </a>
-      ) : (
-        <span />
-      )
-    }
-    {
-      older && (
-        <a href={`/posts/${older.id}/`} class="post-nav__link post-nav__link--older">
-          <span class="post-nav__label">古い記事 →</span>
-          <span class="post-nav__title">{older.data.title}</span>
-        </a>
+      [
+        { article: newer, direction: "newer", label: "← 新しい記事" },
+        { article: older, direction: "older", label: "古い記事 →" },
+      ].map(({ article, direction, label }) =>
+        article ? (
+          <a
+            href={article.url}
+            class={`post-nav__link post-nav__link--${direction}`}
+            {...(article.isMySite ? {} : { target: "_blank", rel: "noopener" })}
+          >
+            <span class="post-nav__label">{label}</span>
+            <span class="post-nav__title">{article.title}</span>
+            {
+              !article.isMySite && (
+                <span class="post-nav__source">
+                  {sourceLabels[article.source]}の記事
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
+                  <span class="visually-hidden">（新しいタブで開く）</span>
+                </span>
+              )
+            }
+          </a>
+        ) : (
+          direction === "newer" && <span />
+        ),
       )
     }
   </nav>
@@ -284,6 +310,19 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       color: var(--text-color);
       font-weight: 700;
       line-height: 1.5;
+    }
+
+    &__source {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light);
+
+      .post-nav__link--older & {
+        align-self: flex-end;
+      }
     }
   }
 </style>

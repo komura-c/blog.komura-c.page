@@ -1,8 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getAllTags, getPublishedPosts } from "../../lib/posts";
+import { getAllArticles, getAllTags } from "../../lib/posts";
 
-const tags = getAllTags(await getPublishedPosts());
+const tags = getAllTags(await getAllArticles());
 ---
 
 <Layout title="タグ一覧" description="このブログの記事をタグごとに探せます">
@@ -12,8 +12,8 @@ const tags = getAllTags(await getPublishedPosts());
       {
         tags.map(({ tag, count }) => (
           <li>
-            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-item">
-              <span class="tag-item__name">#{tag}</span>
+            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-item" data-vt-group>
+              <span class="tag-item__name" data-vt-name={`tag-${tag}`}>#{tag}</span>
               <span class="tag-item__count">{count}件</span>
             </a>
           </li>
@@ -51,6 +51,7 @@ const tags = getAllTags(await getPublishedPosts());
   }
 
   .tag-item__name {
+    display: inline-block;
     font-weight: 700;
     color: var(--text-color);
   }

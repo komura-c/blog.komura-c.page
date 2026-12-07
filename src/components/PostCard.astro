@@ -5,6 +5,9 @@ import { formatDate } from "../lib/date";
 import ZennIcon from "../assets/zenn-icon.svg";
 import QiitaIcon from "../assets/qiita-icon.png";
 import HatenaIcon from "../assets/hatena-icon.svg";
+import ZennLogoWhite from "../assets/zenn-logo-white.svg";
+import QiitaLogoWhite from "../assets/qiita-logo-white.png";
+import HatenaBlogLogoWhite from "../assets/hatenablog-logo-white.svg";
 
 export interface Props {
   post: Article;
@@ -13,20 +16,30 @@ export interface Props {
 const { post } = Astro.props;
 
 const sourceMeta = {
-  blog: { label: "ブログ記事", icon: undefined },
-  zenn: { label: "Zenn", icon: ZennIcon },
-  qiita: { label: "Qiita", icon: QiitaIcon },
-  hatena: { label: "Hatena Blog", icon: HatenaIcon },
-  other: { label: "外部記事", icon: undefined },
+  blog: { label: "ブログ記事", icon: undefined, darkIcon: undefined },
+  zenn: { label: "Zenn", icon: ZennIcon, darkIcon: ZennLogoWhite },
+  qiita: { label: "Qiita", icon: QiitaIcon, darkIcon: QiitaLogoWhite },
+  hatena: { label: "Hatena Blog", icon: HatenaIcon, darkIcon: HatenaBlogLogoWhite },
+  other: { label: "外部記事", icon: undefined, darkIcon: undefined },
 }[post.source];
 ---
 
-<article class:list={["post-card", { "post-card--external": !post.isMySite }]} data-source={post.source}>
-  <time datetime={post.pubDate.toISOString()} class="post-card__date">{formatDate(post.pubDate)}</time>
+<article
+  class:list={["post-card", { "post-card--external": !post.isMySite }]}
+  data-source={post.source}
+  data-vt-group={post.isMySite ? "" : undefined}
+>
+  <time
+    datetime={post.pubDate.toISOString()}
+    class="post-card__date"
+    data-vt-name={post.isMySite ? `post-date-${post.id}` : undefined}
+  >
+    {formatDate(post.pubDate)}
+  </time>
   <h2 class="post-card__title">
     {
       post.isMySite ? (
-        <a href={post.url} class="post-card__link" transition:name={`post-title-${post.id}`}>{post.title}</a>
+        <a href={post.url} class="post-card__link" data-vt-name={`post-title-${post.id}`}>{post.title}</a>
       ) : (
         <a href={post.url} class="post-card__link" target="_blank" rel="noopener">
           {post.title}
@@ -38,7 +51,19 @@ const sourceMeta = {
   {post.description && post.description !== post.title && <p class="post-card__desc">{post.description}</p>}
   <div class="post-card__footer">
     <span class="post-card__source">
-      {sourceMeta.icon && <Image src={sourceMeta.icon} width={16} height={16} alt="" />}
+      {sourceMeta.icon && <Image src={sourceMeta.icon} width={16} height={16} densities={[1, 2, 3]} alt="" class="post-card__icon--light" />}
+      {
+        sourceMeta.darkIcon && (
+          <Image
+            src={sourceMeta.darkIcon}
+            width={post.source === "hatena" ? 24 : 16}
+            height={post.source === "hatena" ? 24 : 16}
+            densities={[1, 2, 3]}
+            alt=""
+            class:list={["post-card__icon--dark", { "post-card__icon--hatena": post.source === "hatena" }]}
+          />
+        )
+      }
       {sourceMeta.label}
       {
         !post.isMySite && (
@@ -50,7 +75,13 @@ const sourceMeta = {
       post.tags && post.tags.length > 0 && (
         <span class="post-card__tags">
           {post.tags.map((tag) => (
-            <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip">{tag}</a>
+            <a
+              href={`/tags/${encodeURIComponent(tag)}/`}
+              class="tag-chip"
+              data-vt-name={`post-tag-${post.id}-${tag}`}
+            >
+              {tag}
+            </a>
           ))}
         </span>
       )
@@ -148,6 +179,24 @@ const sourceMeta = {
       img {
         border-radius: 3px;
       }
+    }
+
+    // Dark mode uses the services' official white logos instead of the coloured ones.
+    &__icon--dark {
+      display: none;
+    }
+
+    :global(html.dark) &__icon--light {
+      display: none;
+    }
+
+    :global(html.dark) &__icon--dark {
+      display: block;
+    }
+
+    // The Hatena Blog logo file has wide margins, so it is drawn larger to match the 16px icons.
+    &__icon--hatena {
+      margin: -4px;
     }
 
     &__tags {

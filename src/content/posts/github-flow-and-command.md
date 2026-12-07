@@ -1,7 +1,7 @@
 ---
 title: "Github-Flowと自分がよく使うGithubコマンド"
 description: "Github-Flowと自分がよく使うGithubコマンド"
-tags: "GitHub"
+tags: "GitHub, Git"
 pubDate: "2020-07-02 23:39:35 +0900"
 heroImage: ""
 draft: false

@@ -1,19 +1,20 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import PostCard from "../../components/PostCard.astro";
-import { getAllTags, getPublishedPosts, toArticle, type Post } from "../../lib/posts";
+import { getAllArticles, getAllTags } from "../../lib/posts";
+import type { Article } from "../../types/Article";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return getAllTags(posts).map(({ tag }) => ({
+  const articles = await getAllArticles();
+  return getAllTags(articles).map(({ tag }) => ({
     params: { tag },
-    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+    props: { tag, posts: articles.filter((article) => article.tags?.includes(tag)) },
   }));
 }
 
 interface Props {
   tag: string;
-  posts: Post[];
+  posts: Article[];
 }
 
 const { tag, posts } = Astro.props;
@@ -22,12 +23,15 @@ const { tag, posts } = Astro.props;
 <Layout title={`#${tag} の記事`} description={`「${tag}」タグが付いた記事の一覧`}>
   <section class="section">
     <a href="/tags/" class="back">← タグ一覧</a>
-    <h1 class="section-title">#{tag} <span class="count">{posts.length}件</span></h1>
+    <h1 class="section-title">
+      <span class="tag-name" data-vt-name={`tag-${tag}`}>#{tag}</span>
+      <span class="count">{posts.length}件</span>
+    </h1>
     <ul class="posts-grid" role="list">
       {
         posts.map((post) => (
           <li>
-            <PostCard post={toArticle(post)} />
+            <PostCard post={post} />
           </li>
         ))
       }
@@ -35,7 +39,12 @@ const { tag, posts } = Astro.props;
   </section>
 </Layout>
 
-<style>
+<style lang="scss">
+  // Morphs from the tag list; a view transition cannot capture an inline box split across lines.
+  .tag-name {
+    display: inline-block;
+  }
+
   .back {
     display: inline-block;
     margin-bottom: 12px;
