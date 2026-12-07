@@ -22,7 +22,8 @@ const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
   <section class="section feed" aria-labelledby="feed-title">
     <div class="feed__head">
       <h1 id="feed-title" class="section-title">記事一覧</h1>
-      <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions. -->
+      <!-- Pure CSS filtering via :has(), so it works without JS and survives view transitions.
+           The script below only mirrors the choice in ?source= so it can be shared and restored. -->
       <fieldset class="filters">
         <legend class="visually-hidden">掲載先で絞り込み</legend>
         {
@@ -47,6 +48,26 @@ const visibleFilters = filters.filter(({ value }) => countOf(value) > 0);
     </ul>
   </section>
 </Layout>
+
+<script>
+  function syncFilterWithUrl() {
+    const filters = document.querySelector<HTMLFieldSetElement>(".filters");
+    if (!filters) return;
+    const source = new URLSearchParams(location.search).get("source");
+    const input = source && filters.querySelector<HTMLInputElement>(`input[value="${CSS.escape(source)}"]`);
+    if (input) input.checked = true;
+
+    filters.addEventListener("change", (event) => {
+      const { value } = event.target as HTMLInputElement;
+      const url = new URL(location.href);
+      if (value === "all") url.searchParams.delete("source");
+      else url.searchParams.set("source", value);
+      // replaceState keeps history.state, which ClientRouter relies on to restore the page.
+      history.replaceState(history.state, "", url);
+    });
+  }
+  document.addEventListener("astro:page-load", syncFilterWithUrl);
+</script>
 
 <style lang="scss">
   @use "../styles/mixins.scss" as mx;
