@@ -194,12 +194,20 @@ a {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--primary-color);
+  // The lighter blue on its own tint falls just short of 4.5:1 for this small text in light mode.
+  color: var(--primary-dark);
   background: rgba(var(--primary-color-rgb), 0.12);
   transition: background-color var(--transition-speed) ease;
 
+  html.dark & {
+    color: var(--primary-color);
+  }
+
   &::before {
     content: "#";
+    // The empty alternative text keeps screen readers from reading "sharp" before every tag;
+    // browsers without it keep the plain declaration above.
+    content: "#" / "";
     opacity: 0.6;
   }
 

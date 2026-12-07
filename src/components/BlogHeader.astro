@@ -76,8 +76,25 @@ import { BLOG_SITE_TITLE } from "../config";
       },
       { capture: true, signal },
     );
-    // Keyboard users tabbing into the header must be able to see where they are.
-    header.addEventListener("focusin", () => setHidden(false), { signal });
+    // Keyboard users tabbing into the header must be able to see where they are, and the header
+    // must not cover an element that takes focus underneath it (Shift+Tab scrolls up, which would
+    // otherwise bring the header back on top of it).
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        if (header.contains(event.target as Node)) {
+          setHidden(false);
+          return;
+        }
+        // Near the top the header is still in the flow above the content and covers nothing.
+        const stuck = scrollY > header.offsetHeight;
+        if (stuck && (event.target as Element).getBoundingClientRect().top < header.offsetHeight) {
+          holdUntil = performance.now() + 500;
+          setHidden(true);
+        }
+      },
+      { signal },
+    );
     setHidden(false);
   }
 

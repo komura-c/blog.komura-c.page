@@ -64,6 +64,7 @@ const filterCss = popularTags
         }
         <a href="/tags/" class="filters__more">すべてのタグ</a>
       </fieldset>
+      <p class="visually-hidden" role="status" data-filter-status></p>
     </div>
     <style is:inline set:html={filterCss}></style>
     <PostList posts={allPosts} />
@@ -79,7 +80,12 @@ const filterCss = popularTags
     if (input) input.checked = true;
 
     filters.addEventListener("change", (event) => {
-      const { value } = event.target as HTMLInputElement;
+      const input = event.target as HTMLInputElement;
+      const { value } = input;
+      // The list changes without any focus move, so screen readers would otherwise hear nothing.
+      const status = document.querySelector("[data-filter-status]");
+      const count = input.closest("label")?.querySelector(".filter-chip__count")?.textContent;
+      if (status) status.textContent = `${value ? `「${value}」の記事` : "すべての記事"} ${count}件`;
       const url = new URL(location.href);
       if (value) url.searchParams.set("tag", value);
       else url.searchParams.delete("tag");
@@ -204,7 +210,6 @@ const filterCss = popularTags
 
     &__count {
       font-size: 0.75rem;
-      opacity: 0.7;
       font-variant-numeric: tabular-nums;
     }
   }

@@ -13,7 +13,7 @@ const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({ text: title
   <div class="share__buttons">
     <a href={xShareUrl} target="_blank" rel="noopener" class="share__button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20Z"></path></svg>
-      X でシェア
+      X でシェア<span class="visually-hidden">（新しいタブで開く）</span>
     </a>
     <button type="button" class="share__button" data-copy-url={url}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>

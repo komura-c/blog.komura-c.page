@@ -141,6 +141,11 @@ const { post } = Astro.props;
       max-height: calc(1lh + 4px);
       overflow: hidden;
       font-size: 0.8rem;
+
+      // Keyboard focus can land on a clipped tag, so the row opens up while focus is inside it.
+      &:focus-within {
+        max-height: none;
+      }
     }
   }
 </style>
