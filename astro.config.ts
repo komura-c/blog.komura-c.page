@@ -19,8 +19,7 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    // Sätteri turned "--" into an en dash; "oldschool" keeps that instead of an em dash.
-    processor: unified({ rehypePlugins: [rehypeExternalLinks], smartypants: { dashes: "oldschool" } }),
+    processor: unified({ rehypePlugins: [rehypeExternalLinks] }),
     shikiConfig: {
       themes: {
         light: "github-light",
