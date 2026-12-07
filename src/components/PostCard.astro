@@ -69,11 +69,10 @@ const { post, compact = false } = Astro.props;
     border-radius: var(--radius);
     border: 1px solid var(--border-color);
     background: var(--surface);
-    box-shadow: var(--card-shadow-soft);
     transition: border-color var(--transition-speed) ease, background-color var(--transition-speed) ease;
 
-    // No lift or growing shadow: moving a translucent card made its text shimmer while it moved.
-    // The quiet tint matches the rows of the post list.
+    // A border and the surface colour already set the card apart, so it has no shadow; nor does it
+    // lift on hover, which made its text shimmer while it moved. The tint matches the list rows.
     &:hover,
     &:focus-within {
       border-color: rgba(var(--primary-color-rgb), 0.35);
