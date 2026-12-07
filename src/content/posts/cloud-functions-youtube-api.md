@@ -1,6 +1,6 @@
 ---
 title: "CloudFunctionsからYouTubeAPIで特定チャンネル動画を取得する"
-description: "CloudFunctionsからYouTubeAPIで特定チャンネル動画を取得する"
+description: "ハッカソンでCloud FunctionsからYouTube APIを使い、特定チャンネルの動画を取得した知見。googleapisの導入、リファラー指定による認証エラーの回避、nextTokenを使った再帰的な取得を紹介します。"
 tags: "CloudFunctions, Firebase, YouTubeAPI"
 pubDate: "2020-09-28 00:00:00 +0900"
 heroImage: ""

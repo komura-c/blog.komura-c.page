@@ -1,6 +1,6 @@
 ---
 title: "CloudFunctionsから上限までツイート保存"
-description: "CloudFunctionsから上限までツイート保存"
+description: "Cloud FunctionsからTwitter APIでツイートを取得上限まで保存する方法。max_idを使って過去のツイートを順に取得するときに、空の配列や重複取得を避けるポイントを紹介します。"
 tags: "CloudFunctions, Firebase, TwitterAPI"
 pubDate: "2020-09-29 00:00:00 +0900"
 heroImage: ""

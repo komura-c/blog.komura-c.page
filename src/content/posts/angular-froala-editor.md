@@ -1,6 +1,6 @@
 ---
 title: "AngularでFroalaEditorを使う"
-description: "AngularでFroalaEditorを使う"
+description: "AngularでWYSIWYGエディターのFroala Editorを導入する方法。イベントをアロー関数で定義するときの注意点と、Firebase Storageに画像をアップロードしてエディターに挿入する方法を紹介します。"
 tags: "Angular, FroalaEditor, Firebase"
 pubDate: "2020-08-28 00:00:00 +0900"
 heroImage: ""

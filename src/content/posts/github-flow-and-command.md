@@ -1,6 +1,6 @@
 ---
 title: "Github-Flowと自分がよく使うGithubコマンド"
-description: "Github-Flowと自分がよく使うGithubコマンド"
+description: "issueの作成からブランチ作成、コミット、プルリクエスト、マージ後の後片付けまでのGitHub Flowの手順と、直前のコミットの取り消しやブランチ名の変更など、よく使うGitコマンドのまとめです。"
 tags: "GitHub, Git"
 pubDate: "2020-07-02 23:39:35 +0900"
 heroImage: ""
