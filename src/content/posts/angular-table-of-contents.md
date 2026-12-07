@@ -1,6 +1,6 @@
 ---
 title: "Angularで動的に生成した記事の目次（TableOfContents）とスムーズスクロールを実装する"
-description: "Angularで動的に生成した記事の目次（TableOfContents）とスムーズスクロールを実装する"
+description: "Angularで動的に生成した記事から目次を作り、スクロール位置に合わせた見出しのハイライトと、固定ヘッダーの高さを考慮したスムーズスクロールを実装する方法。StackBlitzのサンプルコード付きです。"
 tags: "Angular, TypeScript"
 pubDate: "2020-08-19 00:00:00 +0900"
 heroImage: ""

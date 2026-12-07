@@ -1,6 +1,6 @@
 ---
 title: "当サイトをAstro3.0にアップデートしました！"
-description: "当サイトをAstro3.0にアップデートしました！"
+description: "当サイトをAstro 2.3から3.0にアップデートし、Astro View Transitionsを試しました。移行の手順、transition:nameで要素をページ間でアニメーションさせる方法、iOS Safari向けのfallbackを紹介します。"
 tags: "Astro, ViewTransitions"
 pubDate: "2023-09-01 01:57:35 +0900"
 heroImage: ""
