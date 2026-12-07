@@ -134,6 +134,9 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       )
     }
   </nav>
+  <div class="back-bottom">
+    <a href="/" class="back">← 記事一覧</a>
+  </div>
 </Layout>
 
 <script>
@@ -226,6 +229,15 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
     font-size: 0.88rem;
   }
 
+  .back-bottom {
+    margin: 32px auto 72px;
+    text-align: center;
+
+    .back {
+      margin-bottom: 0;
+    }
+  }
+
   .article-tags {
     display: flex;
     flex-wrap: wrap;
@@ -275,7 +287,7 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     max-width: 800px;
-    margin: 64px auto 72px;
+    margin: 64px auto 0;
     padding: 32px 20px 0;
     border-top: 1px solid var(--border-color);
 
