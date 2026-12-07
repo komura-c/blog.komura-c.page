@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
+import ShareButtons from "../../components/ShareButtons.astro";
 import { formatDate } from "../../lib/date";
 import { getPublishedPosts, readingMinutes, type Post } from "../../lib/posts";
 import "../../styles/prose.scss";
@@ -75,6 +76,8 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
       <div class="prose">
         <Content />
       </div>
+
+      <ShareButtons title={title} url={new URL(`/posts/${entry.id}/`, Astro.site).href} />
     </article>
 
     {tocHeadings.length > 1 && (

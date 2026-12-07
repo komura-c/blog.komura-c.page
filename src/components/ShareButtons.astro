@@ -1,0 +1,84 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`;
+---
+
+<div class="share" data-pagefind-ignore>
+  <span class="share__label">この記事をシェア</span>
+  <div class="share__buttons">
+    <a href={xShareUrl} target="_blank" rel="noopener" class="share__button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8.1-9.3L1 2h7l4.8 6.3L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20Z"></path></svg>
+      X でシェア
+    </a>
+    <button type="button" class="share__button" data-copy-url={url}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>
+      <span class="share__copy-text">リンクをコピー</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  function setUpCopyLink() {
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-url]").forEach((button) => {
+      const text = button.querySelector(".share__copy-text");
+      if (!text) return;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copyUrl ?? location.href);
+          text.textContent = "コピーしました";
+        } catch {
+          text.textContent = "コピーできませんでした";
+        }
+        setTimeout(() => (text.textContent = "リンクをコピー"), 1600);
+      });
+    });
+  }
+  document.addEventListener("astro:page-load", setUpCopyLink);
+</script>
+
+<style lang="scss">
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 48px;
+
+    &__label {
+      color: var(--text-light);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    &__buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    &__button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-color);
+      font: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: border-color var(--transition-speed) ease, transform var(--transition-speed) ease;
+
+      &:hover {
+        border-color: rgba(var(--primary-color-rgb), 0.4);
+        transform: translateY(-2px);
+      }
+    }
+  }
+</style>

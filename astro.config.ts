@@ -1,5 +1,7 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { unified } from "@astrojs/markdown-remark";
+import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
 
 // https://astro.build/config
 export default defineConfig({
@@ -17,6 +19,7 @@ export default defineConfig({
     }),
   ],
   markdown: {
+    processor: unified({ rehypePlugins: [rehypeExternalLinks] }),
     shikiConfig: {
       themes: {
         light: "github-light",
