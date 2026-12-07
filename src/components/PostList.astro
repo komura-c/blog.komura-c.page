@@ -47,11 +47,15 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
                 </h3>
                 <div class="post-row__meta">
                   {!post.isMySite && <SourceBadge source={post.source} external />}
-                  {post.tags?.map((tag) => (
-                    <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip" data-vt-name={`post-tag-${post.id}-${tag}`}>
-                      {tag}
-                    </a>
-                  ))}
+                  {post.tags && post.tags.length > 0 && (
+                    <span class="post-row__tags">
+                      {post.tags.map((tag) => (
+                        <a href={`/tags/${encodeURIComponent(tag)}/`} class="tag-chip" data-vt-name={`post-tag-${post.id}-${tag}`}>
+                          {tag}
+                        </a>
+                      ))}
+                    </span>
+                  )}
                 </div>
               </div>
             </li>
@@ -157,9 +161,8 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
 
     &__meta {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
+      gap: 10px;
 
       &:empty {
         display: none;
@@ -170,13 +173,19 @@ const years = Map.groupBy(posts, (post) => yearOf.formatToParts(post.pubDate).fi
         position: relative;
         z-index: 1;
       }
+    }
 
-      // On phones the full tag set wraps to several lines per post; the rest are on the post itself.
-      @media (max-width: 639px) {
-        .tag-chip:nth-of-type(n + 3) {
-          display: none;
-        }
-      }
+    &__tags {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+      // Tags that do not fit wrap to a second row, which is clipped away so each row keeps one line
+      // of tags. font-size matches the chips, so 1lh + their 2px padding is one row.
+      max-height: calc(1lh + 4px);
+      overflow: hidden;
+      font-size: 0.8rem;
     }
   }
 </style>
