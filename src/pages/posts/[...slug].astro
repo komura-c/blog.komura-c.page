@@ -49,6 +49,7 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
   <div class="post-layout">
     <article class="article" data-pagefind-body>
       <header class="article-header">
+        <a href="/" class="back" data-pagefind-ignore>← 記事一覧</a>
         {
           tags.length > 0 && (
             <div class="article-tags" data-pagefind-ignore>
@@ -217,6 +218,12 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
 
   .article-header {
     margin-bottom: 40px;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
   }
 
   .article-tags {
