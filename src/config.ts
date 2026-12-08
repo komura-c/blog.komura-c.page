@@ -12,11 +12,20 @@ export const BLOG_SITE_DESCRIPTION =
 export const MIN_OWN_POSTS_TO_INDEX_TAG = 2;
 export const AUTHOR_NAME = "komura-c";
 export const AUTHOR_URL = "https://github.com/komura-c";
+// The author's own profile site, the page that says who they are; the byline and the structured
+// data's Person point here rather than at GitHub.
+export const AUTHOR_HOMEPAGE = "https://komura-c.page/";
+export const AUTHOR_JOB_TITLE = "Software Engineer";
+// As listed under Interests on AUTHOR_HOMEPAGE.
+export const AUTHOR_KNOWS_ABOUT = ["Web Frontend", "音楽", "音声"];
 // The author's other profiles, given to search engines as sameAs so they are known to be one person.
 export const AUTHOR_SAME_AS = [
+  AUTHOR_URL,
+  "https://twitter.com/komura_c",
   "https://zenn.dev/komura_c",
   "https://qiita.com/komura_c",
   "https://komura-c.hatenablog.com/",
   SPEAKERDECK_URL,
   CONNPASS_URL,
+  "https://soundcloud.com/komura_c",
 ];

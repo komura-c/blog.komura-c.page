@@ -27,6 +27,7 @@ const newestTitles = posts.slice(0, 2).map((post) => `「${post.title}」`).join
 
 <Layout
   title={`#${tag} の記事`}
+  pageType="CollectionPage"
   description={`「${tag}」タグが付いた記事${posts.length}件。${newestTitles}${posts.length > 2 ? "など" : ""}。`}
   noindex={ownPosts < MIN_OWN_POSTS_TO_INDEX_TAG}
   breadcrumbs={[

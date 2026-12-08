@@ -13,6 +13,7 @@ const eventsByYear = Map.groupBy([...organizedEvents].sort(byDateDesc), (event) 
 
 <Layout
   title="登壇・イベント"
+  pageType="ProfilePage"
   description="komura-cの登壇資料と、主催・運営しているイベントの一覧です"
   ogImage="/og/talks.png"
   breadcrumbs={[{ name: "登壇・イベント", path: "/talks/" }]}

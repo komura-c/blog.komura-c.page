@@ -7,6 +7,7 @@ const tags = getAllTags(await getAllArticles());
 
 <Layout
   title="タグ一覧"
+  pageType="CollectionPage"
   description="このブログの記事をタグごとに探せます"
   breadcrumbs={[{ name: "タグ一覧", path: "/tags/" }]}
 >
