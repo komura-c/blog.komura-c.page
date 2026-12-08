@@ -23,7 +23,7 @@ const { post } = Astro.props;
   >
     {formatDate(post.pubDate)}
   </time>
-  <h2 class="post-card__title">
+  <h3 class="post-card__title">
     {
       post.isMySite ? (
         <a href={post.url} class="post-card__link" data-vt-name={`post-title-${post.id}`}>{post.title}</a>
@@ -34,7 +34,7 @@ const { post } = Astro.props;
         </a>
       )
     }
-  </h2>
+  </h3>
   <div class="post-card__footer">
     <SourceBadge source={post.source} external={!post.isMySite} />
     {
@@ -87,7 +87,7 @@ const { post } = Astro.props;
       flex-grow: 1;
       font-size: 1.08rem;
       line-height: 1.5;
-      // The global balance on h2 shortens the first line and leaves the card's right side empty;
+      // The global balance on headings shortens the first line and leaves the card's right side empty;
       // in a narrow card filling each line reads better.
       text-wrap: wrap;
     }
