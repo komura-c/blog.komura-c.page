@@ -1,2 +1,4 @@
 User-Agent: *
 Disallow:
+
+Sitemap: https://blog.komura-c.page/sitemap-index.xml
