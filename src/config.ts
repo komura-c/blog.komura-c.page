@@ -2,6 +2,8 @@
 // You can import this data from anywhere in your site by using the `import` keyword.
 
 export const BLOG_SITE_TITLE = "blog.komura-c.page";
+// Added to the top page's <title>; the domain alone says nothing about the site in search results.
+export const BLOG_SITE_TAGLINE = "komura-cの技術ブログ";
 export const BLOG_SITE_DESCRIPTION =
   "komura-cの技術ブログ。Angular・Firebase・Astroでの開発記録やAIを使った開発の話と、Zenn・Qiita・Voicy Tech Blogなどに書いた記事をまとめています。";
 // A tag page that lists fewer of this blog's own posts is mostly links to other sites or a copy
