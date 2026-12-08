@@ -3,7 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import { pageTransition } from "../lib/transitions";
 import BlogHeader from "../components/BlogHeader.astro";
 import Footer from "../components/Footer.astro";
-import { AUTHOR_NAME, AUTHOR_URL, BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
+import { AUTHOR_NAME, AUTHOR_SAME_AS, AUTHOR_URL, BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
 import "../styles/global.scss";
 
 export interface Props {
@@ -16,6 +16,8 @@ export interface Props {
     tags: string[];
   };
   noindex?: boolean;
+  /** The trail below the top page, ending with this page; shown to search engines as breadcrumbs. */
+  breadcrumbs?: { name: string; path: string }[];
 }
 
 const {
@@ -24,15 +26,27 @@ const {
   ogImage = "/og/index.png",
   article,
   noindex = false,
+  breadcrumbs = [],
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${BLOG_SITE_TITLE}` : BLOG_SITE_TITLE;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
+const isTopPage = Astro.url.pathname === "/";
 
-const jsonLd = article
-  ? {
-      "@context": "https://schema.org",
+// WebSite describes the whole site, so it goes on the top page only; other pages giving it their
+// own description would tell search engines the site is about that one page.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    isTopPage && {
+      "@type": "WebSite",
+      name: BLOG_SITE_TITLE,
+      description,
+      url: Astro.site,
+      inLanguage: "ja",
+    },
+    article && {
       "@type": "BlogPosting",
       headline: title,
       description,
@@ -40,16 +54,21 @@ const jsonLd = article
       datePublished: article.publishedTime.toISOString(),
       dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
       keywords: article.tags,
+      inLanguage: "ja",
       mainEntityOfPage: canonicalURL,
-      author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
-    }
-  : {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: BLOG_SITE_TITLE,
-      description,
-      url: Astro.site,
-    };
+      author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL, sameAs: AUTHOR_SAME_AS },
+    },
+    breadcrumbs.length > 0 && {
+      "@type": "BreadcrumbList",
+      itemListElement: [{ name: "ホーム", path: "/" }, ...breadcrumbs].map(({ name, path }, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name,
+        item: new URL(path, Astro.site),
+      })),
+    },
+  ].filter(Boolean),
+};
 ---
 
 <!doctype html>
@@ -80,6 +99,7 @@ const jsonLd = article
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? BLOG_SITE_TITLE} />
     {
       article && (
         <>
@@ -98,6 +118,7 @@ const jsonLd = article
     <meta name="twitter:title" content={title ?? BLOG_SITE_TITLE} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={title ?? BLOG_SITE_TITLE} />
 
     <!-- JSON.stringify leaves "<" as is, so a "</script>" in a title would end the tag early. -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />

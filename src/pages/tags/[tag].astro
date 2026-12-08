@@ -26,6 +26,10 @@ const ownPosts = posts.filter((post) => post.isMySite).length;
   title={`#${tag} の記事`}
   description={`「${tag}」タグが付いた記事の一覧`}
   noindex={ownPosts < MIN_OWN_POSTS_TO_INDEX_TAG}
+  breadcrumbs={[
+    { name: "タグ一覧", path: "/tags/" },
+    { name: `#${tag}`, path: `/tags/${encodeURIComponent(tag)}/` },
+  ]}
 >
   <section class="section">
     <a href="/tags/" class="back">← タグ一覧</a>

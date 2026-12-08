@@ -48,6 +48,7 @@ const showUpdated = updatedDate && formatDate(updatedDate) !== formatDate(pubDat
   description={description}
   ogImage={`/og/posts/${entry.id}.png`}
   article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
+  breadcrumbs={[{ name: title, path: `/posts/${entry.id}/` }]}
 >
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="post-layout">

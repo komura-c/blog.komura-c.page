@@ -9,3 +9,5 @@ export const BLOG_SITE_DESCRIPTION =
 export const MIN_OWN_POSTS_TO_INDEX_TAG = 2;
 export const AUTHOR_NAME = "komura-c";
 export const AUTHOR_URL = "https://github.com/komura-c";
+// The author's other profiles, given to search engines as sameAs so they are known to be one person.
+export const AUTHOR_SAME_AS = ["https://zenn.dev/komura_c", "https://qiita.com/komura_c", "https://komura-c.hatenablog.com/"];

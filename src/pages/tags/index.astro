@@ -5,7 +5,11 @@ import { getAllArticles, getAllTags } from "../../lib/posts";
 const tags = getAllTags(await getAllArticles());
 ---
 
-<Layout title="タグ一覧" description="このブログの記事をタグごとに探せます">
+<Layout
+  title="タグ一覧"
+  description="このブログの記事をタグごとに探せます"
+  breadcrumbs={[{ name: "タグ一覧", path: "/tags/" }]}
+>
   <section class="section">
     <h1 class="section-title">タグ一覧</h1>
     <ul class="tag-list" role="list">
