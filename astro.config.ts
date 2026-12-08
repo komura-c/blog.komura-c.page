@@ -4,6 +4,33 @@ import { unified } from "@astrojs/markdown-remark";
 import remarkLinkCard from "remark-link-card-plus";
 import remarkLinkCardExtras from "./src/lib/remarkLinkCardExtras";
 import rehypeExternalLinks from "./src/lib/rehypeExternalLinks";
+import { readdirSync, readFileSync } from "node:fs";
+import { MIN_OWN_POSTS_TO_INDEX_TAG } from "./src/config";
+
+// The config runs before the content layer, so astro:content is not available here; dates and
+// tags are read straight from each post's frontmatter instead.
+const posts = readdirSync("./src/content/posts")
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => {
+    const frontmatter = readFileSync(`./src/content/posts/${file}`, "utf8").split("---")[1];
+    const field = (key: string) => frontmatter.match(new RegExp(`^${key}:\\s*"?([^"\\n]+)`, "m"))?.[1];
+    return {
+      path: `/posts/${file.replace(/\.md$/, "")}/`,
+      lastmod: new Date(field("updatedDate") ?? field("pubDate")!),
+      tags: (field("tags") ?? "").split(",").map((tag) => tag.trim()).filter(Boolean),
+      draft: field("draft") === "true",
+    };
+  })
+  .filter(({ draft }) => !draft);
+const postLastmod = new Map(posts.map(({ path, lastmod }) => [path, lastmod]));
+const newestPost = new Date(Math.max(...posts.map(({ lastmod }) => Number(lastmod))));
+// Tag pages below the threshold are noindex (see src/pages/tags/[tag].astro), so they are left
+// out of the sitemap too: a sitemap should list only pages meant to be indexed.
+const ownPostsPerTag = new Map<string, number>();
+for (const tag of posts.flatMap(({ tags }) => tags)) ownPostsPerTag.set(tag, (ownPostsPerTag.get(tag) ?? 0) + 1);
+const indexedTagPaths = new Set(
+  [...ownPostsPerTag].filter(([, count]) => count >= MIN_OWN_POSTS_TO_INDEX_TAG).map(([tag]) => `/tags/${encodeURIComponent(tag)}/`),
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -22,7 +49,17 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes("/search/"),
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        if (pathname === "/search/") return false;
+        if (pathname.startsWith("/tags/") && pathname !== "/tags/") return indexedTagPaths.has(pathname);
+        return true;
+      },
+      serialize: (item) => {
+        const { pathname } = new URL(item.url);
+        const lastmod = pathname === "/" ? newestPost : postLastmod.get(pathname);
+        return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+      },
     }),
   ],
   markdown: {

@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { AUTHOR_NAME, BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
+import { BLOG_SITE_DESCRIPTION, BLOG_SITE_TITLE } from "../config";
 import { getAllOuterPosts } from "../lib/GetAllOuterPosts";
 import { getPublishedPosts } from "../lib/posts";
 
@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
   const body = [
     `# ${BLOG_SITE_TITLE}`,
     "",
-    `> ${BLOG_SITE_DESCRIPTION}。${AUTHOR_NAME} が Web フロントエンド（主に Angular）や開発の記録を書いています。`,
+    `> ${BLOG_SITE_DESCRIPTION}`,
     "",
     "記事は日本語です。このサイトの記事のほか、Zenn・Qiita・Hatena Blog に書いた記事もトップページにまとめています。",
     "",
