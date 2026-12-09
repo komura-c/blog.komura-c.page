@@ -1,12 +1,12 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { BLOG_SITE_DESCRIPTION } from "../../config";
+import { BLOG_SITE_TAGLINE } from "../../config";
 import { renderOgImage } from "../../lib/og";
 import { getPublishedPosts } from "../../lib/posts";
 
 export const getStaticPaths = (async () => {
   const posts = await getPublishedPosts();
   return [
-    { params: { slug: "index" }, props: { title: BLOG_SITE_DESCRIPTION, label: undefined } },
+    { params: { slug: "index" }, props: { title: BLOG_SITE_TAGLINE, label: undefined } },
     { params: { slug: "talks" }, props: { title: "登壇・イベント", label: undefined } },
     ...posts.map((post) => ({
       params: { slug: `posts/${post.id}` },
